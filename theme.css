@@ -1,0 +1,455 @@
+/* =====================================================================
+   CFA Study Hub · theme "Ink & Ledger"
+   Shared by index.html and every quiz page. Loaded last in <head>, so
+   every rule is prefixed with html[data-theme] to outrank the older
+   inline layers (ui-polish, fillo-skin, and the per-feature blocks that
+   sit in <body>).
+   ===================================================================== */
+
+html[data-theme="light"], html[data-theme]:not([data-theme="dark"]){
+  --bg:#f4f2ec; --panel:#fffefa; --panel2:#efece4; --line:#e2ddd1; --line2:#d3cdbf;
+  --txt:#1b1f27; --muted:#5d6470; --faint:#8a8f97;
+  --accent:#1d5c4d; --accent2:#24705e; --accent-soft:#e3ece7; --on-accent:#ffffff;
+  --ok:#2b7a4b; --okbg:#e2f0e6; --bad:#b03a31; --badbg:#f7e4e1; --pin:#a8650f; --pinbg:#f6ead6;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(40,34,20,.05);
+  --shadow-lift:0 6px 20px -8px rgba(40,34,20,.18);
+  --overlay:rgba(27,31,39,.42);
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#111417; --panel:#171b20; --panel2:#1f242b; --line:#2b3139; --line2:#39404a;
+  --txt:#e8e5dd; --muted:#a0a6ae; --faint:#7a8089;
+  --accent:#6dbb9f; --accent2:#86cbb2; --accent-soft:#1c2c27; --on-accent:#0d1714;
+  --ok:#5cc489; --okbg:#16301f; --bad:#ec8277; --badbg:#3a1e1b; --pin:#e3a74a; --pinbg:#352914;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(0,0,0,.25);
+  --shadow-lift:0 10px 28px -10px rgba(0,0,0,.6);
+  --overlay:rgba(5,7,9,.62);
+  color-scheme:dark;
+}
+
+/* ---------- base ---------- */
+html[data-theme] body{
+  background:var(--bg); background-image:none; color:var(--txt);
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px; line-height:1.55; letter-spacing:-.003em;
+  -webkit-font-smoothing:antialiased;
+}
+html[data-theme] ::selection{background:color-mix(in srgb,var(--accent) 24%,transparent);color:inherit}
+html[data-theme] body{caret-color:var(--accent);accent-color:var(--accent)}
+html[data-theme]{scrollbar-color:var(--line2) var(--bg)}
+html[data-theme] .fx-side{scrollbar-width:thin; scrollbar-color:var(--line2) transparent}
+html[data-theme] :focus{outline:none}
+html[data-theme] :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+html[data-theme] a{text-underline-offset:3px}
+html[data-theme] button{letter-spacing:0}
+html[data-theme] button:hover, html[data-theme] button:active{transform:none}
+
+/* serif display voice for titles */
+html[data-theme] header h1, html[data-theme] .htext h1,
+html[data-theme] .subj-head h2, html[data-theme] #todayPanel .t-head h2,
+html[data-theme] .subj h3, html[data-theme] .pg-card-h h3, html[data-theme] .dc-card h3,
+html[data-theme] .modal h3, html[data-theme] #resultOverlay h3{
+  font-family:"Source Serif 4",Georgia,"Times New Roman",serif;
+  font-weight:600; letter-spacing:-.012em; text-wrap:balance;
+}
+
+/* numbers that sit in columns */
+html[data-theme] .pct, html[data-theme] .pg-pct, html[data-theme] .pg-mv, html[data-theme] .pg-rv,
+html[data-theme] .sa-score, html[data-theme] .num, html[data-theme] .cell, html[data-theme] .timer,
+html[data-theme] .t-cnt, html[data-theme] .pg-hh, html[data-theme] .subj .meta,
+html[data-theme] .pill, html[data-theme] .badge{font-variant-numeric:tabular-nums}
+
+/* ---------- shared controls ---------- */
+html[data-theme] .search, html[data-theme] #fmlaSearch, html[data-theme] #notesSearch{
+  background:var(--panel); border:1px solid var(--line); border-radius:8px; color:var(--txt);
+  font-family:inherit; font-size:14px; box-shadow:none;
+}
+html[data-theme] .search{padding:9px 12px 9px 34px; min-width:240px;
+  background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8f97' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px center}
+html[data-theme] .search::placeholder, html[data-theme] #fmlaSearch::placeholder,
+html[data-theme] #notesSearch::placeholder{color:var(--faint)}
+html[data-theme] .search:focus, html[data-theme] #fmlaSearch:focus, html[data-theme] #notesSearch:focus{
+  border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); outline:none}
+
+html[data-theme] .btn, html[data-theme] .btn-primary, html[data-theme] .btn.primary,
+html[data-theme] .fmla-dl, html[data-theme] .dc-open, html[data-theme] .nt-add, html[data-theme] .dc-cta{
+  border-radius:8px; font-weight:600; box-shadow:none; filter:none;
+}
+html[data-theme] .btn-primary, html[data-theme] .btn.primary, html[data-theme] #formulaView .fmla-dl,
+html[data-theme] #docsView .dc-open, html[data-theme] .nt-add, html[data-theme] .dc-cta{
+  background:var(--accent); border:1px solid var(--accent); color:var(--on-accent);
+}
+html[data-theme] .btn-primary:hover, html[data-theme] .btn.primary:hover, html[data-theme] #formulaView .fmla-dl:hover,
+html[data-theme] #docsView .dc-open:hover, html[data-theme] .nt-add:hover{
+  background:var(--accent2); border-color:var(--accent2); box-shadow:none; filter:none; opacity:1}
+html[data-theme] .btn.ghost{background:var(--panel); border:1px solid var(--line2); color:var(--txt)}
+html[data-theme] .btn.ghost:hover{border-color:var(--accent); color:var(--accent); background:var(--panel)}
+
+/* ======================================================================
+   HUB (index.html)
+   ====================================================================== */
+html[data-theme] .fx-app{grid-template-columns:240px minmax(0,1fr)}
+html[data-theme] .fx-side{background:var(--bg); border-right:1px solid var(--line); padding:20px 14px 16px; gap:2px}
+html[data-theme] .fx-brand{gap:11px; padding:2px 8px 18px}
+html[data-theme] .fx-mark{width:34px;height:34px;flex:none;border-radius:8px;background:var(--accent);color:var(--on-accent);
+  display:flex;align-items:center;justify-content:center;font:600 12.5px/1 "Source Serif 4",Georgia,serif;letter-spacing:.03em}
+html[data-theme] .fx-name{font:600 16px/1.15 "Source Serif 4",Georgia,serif; letter-spacing:-.01em; color:var(--txt)}
+html[data-theme] .fx-sub{font-size:12px; color:var(--muted); margin-top:2px}
+html[data-theme] .lvl-switch{margin:0 2px 18px; padding:3px; border-radius:8px; background:var(--panel2); border:1px solid var(--line)}
+html[data-theme] .lvl-switch button{border-radius:6px; font-weight:600; font-size:12.5px; color:var(--muted); padding:6px}
+html[data-theme][data-level="1"] .lvl-switch button[data-l="1"],
+html[data-theme][data-level="2"] .lvl-switch button[data-l="2"]{
+  background:var(--panel); color:var(--txt); box-shadow:0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line)}
+html[data-theme] .fx-navlabel{font-size:11px; font-weight:600; letter-spacing:.08em; color:var(--faint); padding:18px 10px 6px}
+html[data-theme] .fx-nav{gap:1px}
+html[data-theme] .fx-nav-item{gap:10px; padding:8px 10px; border-radius:7px; font-size:14px; font-weight:500; color:var(--muted)}
+html[data-theme] .fx-nav-item svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+html[data-theme] .fx-nav-item:hover{background:var(--panel2); color:var(--txt)}
+/* source links that index.html builds at runtime (Level II) get the book icon */
+html[data-theme] .fx-nav-item:not(:has(svg))::before{content:""; width:17px; height:17px; flex:none; background:currentColor; opacity:.85;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2z'/%3E%3Cpath d='M4 20a2 2 0 0 0 2 2h14'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2z'/%3E%3Cpath d='M4 20a2 2 0 0 0 2 2h14'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-theme] .fx-nav-item[onclick*="'mock'"]:not(:has(svg))::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V2.5h6V4'/%3E%3Cpath d='m9 12.5 2 2 4-4'/%3E%3C/svg%3E");
+          mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V2.5h6V4'/%3E%3Cpath d='m9 12.5 2 2 4-4'/%3E%3C/svg%3E")}
+html[data-theme] .fx-nav-item.active:not(:has(svg))::before{background:var(--accent); opacity:1}
+html[data-theme] .fx-nav-item.active{background:var(--panel); color:var(--txt); font-weight:600;
+  box-shadow:0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.04)}
+html[data-theme] .fx-nav-item.active svg{color:var(--accent); opacity:1}
+html[data-theme] .fx-tip{background:transparent; border:none; border-top:1px solid var(--line); border-radius:0;
+  padding:14px 10px 0; font-size:12px; line-height:1.6; color:var(--faint)}
+
+html[data-theme] .fx-main > header{background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); padding:18px 36px}
+html[data-theme] .fx-main > header h1{font-size:22px; margin:0}
+html[data-theme] .fx-main > header p{font-size:13px; color:var(--muted); margin-top:2px}
+html[data-theme] .fx-main main{width:100%; max-width:1120px; margin:0; padding:28px 36px 96px}
+
+/* quote: an unboxed pull-quote */
+html[data-theme] #quoteBar{background:transparent; border:none; border-radius:0; box-shadow:none;
+  padding:2px 0 22px; margin:0 0 26px; border-bottom:1px solid var(--line); gap:18px; align-items:flex-start}
+html[data-theme] #quoteBar .q-ic{display:none}
+html[data-theme] #quoteBar .q-text{font:italic 400 19px/1.45 "Source Serif 4",Georgia,serif; color:var(--txt); letter-spacing:-.005em}
+html[data-theme] #quoteBar .q-author{margin-top:8px; font-size:12.5px; font-weight:500; color:var(--muted); letter-spacing:.01em}
+html[data-theme] #quoteBar .q-refresh{background:transparent; border:1px solid var(--line); color:var(--muted);
+  height:30px; min-width:0; padding:0 12px; border-radius:7px; font-size:12.5px; font-weight:600; margin-top:2px}
+html[data-theme] #quoteBar .q-refresh:hover{color:var(--accent); border-color:var(--accent)}
+
+/* today */
+html[data-theme] #todayPanel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:20px 22px; margin:0 0 34px}
+html[data-theme] #todayPanel .t-head{align-items:center}
+html[data-theme] #todayPanel .t-head h2{font-size:21px; font-weight:600}
+html[data-theme] #todayPanel .t-date{font-size:13px; color:var(--muted); text-transform:none}
+html[data-theme] #todayPanel .t-summary, html[data-theme] #todayPanel .t-empty{font-size:14px; color:var(--muted)}
+html[data-theme] .t-streak, html[data-theme] .t-stat.doing{background:var(--pinbg); color:var(--pin); font-weight:600}
+html[data-theme] .t-stat.done{background:var(--okbg); color:var(--ok); font-weight:600}
+html[data-theme] .t-item{background:var(--bg); border:1px solid var(--line); border-radius:8px}
+html[data-theme] .t-item:hover{border-color:var(--accent); transform:none}
+html[data-theme] .t-item .t-info b{font-weight:600}
+html[data-theme] .t-item .t-bar{background:var(--line)}
+html[data-theme] .t-item .t-bar i{background:var(--accent)}
+html[data-theme] .t-hist{border-top:1px solid var(--line)}
+html[data-theme] .t-hist-title{font-weight:600}
+html[data-theme] .t-day .t-col i{background:var(--accent); border-radius:3px 3px 0 0; opacity:.85}
+html[data-theme] .t-day.today .t-col i{background:var(--pin); opacity:1}
+html[data-theme] .t-day.today .t-lbl{color:var(--pin)}
+
+/* breadcrumb + section label */
+html[data-theme] .crumb{font-size:13px; color:var(--muted); margin:0 0 14px; gap:7px}
+html[data-theme] .crumb > b{font:600 18px/1.3 "Source Serif 4",Georgia,serif; color:var(--txt); letter-spacing:-.01em}
+html[data-theme] .crumb button{color:var(--accent); font-weight:500}
+html[data-theme] .crumb button:hover{text-decoration:underline}
+
+/* cards: sources + subjects */
+html[data-theme] .fx-main .grid{gap:14px; grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+html[data-theme] .subj{padding:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); transition:border-color .2s ease, box-shadow .25s ease}
+html[data-theme] .subj > .subj-strip{height:3px; background:var(--c,var(--accent)); opacity:.9}
+html[data-theme] .subj > .subj-body{padding:18px 18px 18px; gap:10px}
+html[data-theme] .subj:hover{transform:none; border-color:var(--line2); box-shadow:var(--shadow-lift)}
+html[data-theme] .subj.doing{border-color:color-mix(in srgb,var(--c,var(--accent)) 45%,var(--line));
+  box-shadow:var(--shadow)}
+html[data-theme] .subj-ico{width:40px; height:40px; border-radius:8px; border:none;
+  font:600 15px/1 "Source Serif 4",Georgia,serif; letter-spacing:.01em;
+  background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--panel));
+  color:color-mix(in srgb,var(--c,var(--accent)) 80%,var(--txt))}
+html[data-theme] .subj h3{font-size:18px; line-height:1.25}
+html[data-theme] .subj-num{font-size:12px; color:var(--faint); font-weight:500}
+html[data-theme] .subj-desc, html[data-theme] .subj .meta{font-size:13px; color:var(--muted); line-height:1.55}
+html[data-theme] .subj .pill{background:transparent; border:1px solid var(--line); color:var(--muted);
+  font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:99px}
+html[data-theme] .subj .pill.live, html[data-theme] .subj .pill.doing-pill{
+  background:transparent; color:var(--ok); border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+html[data-theme] .subj .bar{height:4px; background:var(--panel2)}
+html[data-theme] .subj .bar > i{background:var(--c,var(--accent))}
+html[data-theme] .subj .pct{font-size:12px; color:var(--muted)}
+html[data-theme] .subj-cta{border-radius:7px; background:var(--panel); border:1px solid var(--line2);
+  color:var(--txt); font-size:13px; font-weight:600; padding:8px 0}
+html[data-theme] .subj-cta:hover, html[data-theme] .subj.doing .subj-cta{
+  background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+html[data-theme] .subj-cta:disabled{background:var(--panel2); border-color:var(--line); color:var(--faint)}
+
+/* module list */
+html[data-theme] .subj-head{margin:4px 0 20px}
+html[data-theme] .subj-head h2{font-size:28px; line-height:1.15}
+html[data-theme] .subj-head p{font-size:14px; color:var(--muted); margin-top:6px}
+html[data-theme] #subjIntro, html[data-theme] #subjAvg{background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); box-shadow:var(--shadow); padding:16px 20px}
+html[data-theme] #subjIntro .si-head{font-size:13px; font-weight:600; color:var(--accent); letter-spacing:0}
+html[data-theme] #subjIntro p{font-size:14px; line-height:1.65; max-width:72ch}
+html[data-theme] #subjAvg .sa-score{font:600 26px/1 "Source Serif 4",Georgia,serif}
+html[data-theme] #subjAvg .sa-bar{height:5px; background:var(--panel2)}
+
+html[data-theme] #moduleList{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); overflow:hidden}
+html[data-theme] #moduleList:empty{display:none}
+html[data-theme] .mod{background:transparent; border:none; border-bottom:1px solid var(--line); border-radius:0;
+  margin:0; padding:14px 18px; gap:16px; box-shadow:none; transition:background-color .15s ease}
+html[data-theme] .mod:last-child{border-bottom:none}
+html[data-theme] .mod:hover{background:color-mix(in srgb,var(--panel2) 55%,var(--panel)); transform:none; box-shadow:none}
+html[data-theme] .mod.doing{box-shadow:inset 3px 0 0 var(--pin); border-color:var(--line)}
+html[data-theme] .mod .num{width:40px; height:40px; border-radius:8px; border:none;
+  background:color-mix(in srgb,var(--c,var(--accent)) 10%,var(--panel2));
+  color:color-mix(in srgb,var(--c,var(--accent)) 78%,var(--txt))}
+html[data-theme] .mod .num .nk{font-size:8.5px; letter-spacing:.08em; font-weight:600}
+html[data-theme] .mod .num .nv{font:600 16px/1 "Source Serif 4",Georgia,serif}
+html[data-theme] .mod .info b{font-size:15px; font-weight:600}
+html[data-theme] .mod .info span{font-size:13px; color:var(--muted)}
+html[data-theme] .mod .mbar{height:4px; background:var(--panel2)}
+html[data-theme] .mod .badge{font-size:11.5px; font-weight:600; padding:2px 9px; background:transparent;
+  border:1px solid var(--line); color:var(--faint)}
+html[data-theme] .mod .badge.ready{background:transparent; color:var(--ok); border-color:color-mix(in srgb,var(--ok) 38%,var(--line))}
+html[data-theme] .mod .badge.doing{background:var(--pinbg); color:var(--pin); border-color:transparent}
+html[data-theme] .mod .badge.done{background:var(--okbg); color:var(--ok); border-color:transparent}
+html[data-theme] .mod .btn{padding:7px 14px; font-size:13px}
+html[data-theme] .reset{border-radius:6px}
+
+/* progress */
+html[data-theme] #progressView .pg-metric, html[data-theme] .pg-card{background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); box-shadow:var(--shadow)}
+html[data-theme] .pg-metric .pg-ml{font-size:12.5px; font-weight:500}
+html[data-theme] .pg-metric .pg-mv{font:600 30px/1 "Source Serif 4",Georgia,serif; letter-spacing:-.02em}
+html[data-theme] .pg-card-h h3{font-size:17px}
+html[data-theme] .pg-bar{height:5px; background:var(--panel2)}
+html[data-theme] .pg-w{background:var(--panel2); border-radius:4px}
+html[data-theme] .pg-ring-c .pg-rv{font:600 32px/1 "Source Serif 4",Georgia,serif}
+html[data-theme] .pg-exam{background:var(--accent-soft); border:1px solid transparent; border-radius:8px}
+html[data-theme] .pg-exam .pg-en{font-family:"Source Serif 4",Georgia,serif; font-weight:600}
+html[data-theme] .pg-day .pg-col i{background:var(--accent); border-radius:3px 3px 0 0; opacity:.85}
+html[data-theme] .pg-day.today .pg-col i{background:var(--pin); opacity:1}
+
+/* formulas */
+html[data-theme] .fmla-tab{border-radius:99px; background:var(--panel); border:1px solid var(--line); color:var(--muted); font-weight:500}
+html[data-theme] .fmla-tab:hover{border-color:var(--line2); color:var(--txt)}
+html[data-theme] .fmla-tab.active{background:var(--txt); border-color:var(--txt); color:var(--bg)}
+html[data-theme] .fmla-subjhead, html[data-theme] .nt-subjhead, html[data-theme] .nt-freehead .nt-modname{
+  font:600 19px/1.3 "Source Serif 4",Georgia,serif; color:var(--txt); letter-spacing:-.01em}
+html[data-theme] .fmla-subjhead, html[data-theme] .nt-subjhead{margin:30px 0 12px; padding-bottom:8px}
+html[data-theme] .fmla-card{border-radius:var(--radius); box-shadow:var(--shadow); padding:16px 18px}
+html[data-theme] .fmla-t{font-weight:600}
+html[data-theme] .fmla-sec-tag{color:var(--faint); letter-spacing:.06em}
+
+/* notes */
+/* the subject colour already rides on the count pill, so the card itself stays plain */
+html[data-theme] .nt-card{border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+html[data-theme] .nt-card:hover, html[data-theme] .nt-card:focus-within{border-color:var(--line2)}
+html[data-theme] .nt-q{color:var(--on-accent); font-weight:600}
+html[data-theme] .nt-note{border-radius:8px; background:var(--bg)}
+html[data-theme] .nt-modal{background:var(--overlay)}
+html[data-theme] .nt-modal-box{border-radius:12px; border:1px solid var(--line); box-shadow:var(--shadow-lift)}
+html[data-theme] .nt-modal-ta{border-radius:8px; background:var(--bg)}
+
+/* docs */
+html[data-theme] .dc-note{border-radius:8px; background:var(--accent-soft); border-color:transparent; color:var(--txt)}
+html[data-theme] .dc-card{border-radius:var(--radius); box-shadow:var(--shadow)}
+html[data-theme] .dc-card:hover{transform:none; border-color:var(--line2); box-shadow:var(--shadow-lift)}
+html[data-theme] .dc-strip{height:3px}
+
+@media (max-width:820px){
+  html[data-theme] .fx-app{grid-template-columns:1fr}
+  html[data-theme] .fx-side{position:sticky; top:0; z-index:40; padding:10px 14px; gap:4px;
+    background:color-mix(in srgb,var(--bg) 92%,transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+  html[data-theme] .fx-brand{padding:0 6px 0 0}
+  html[data-theme] .fx-brand > div:not(.fx-mark){display:none}
+  html[data-theme] .lvl-switch{margin:0 6px 0 0}
+  html[data-theme] .fx-nav-item{padding:7px 10px; font-size:13.5px}
+  html[data-theme] .fx-nav-item.active{box-shadow:0 0 0 1px var(--line)}
+  html[data-theme] .fx-main > header{position:static; padding:18px 16px 14px; flex-wrap:wrap; gap:12px; background:var(--bg)}
+  html[data-theme] .fx-main > header .spacer{display:none}
+  html[data-theme] .fx-main > header .search{flex:1 1 100%; min-width:0}
+  html[data-theme] .fx-main main{padding:20px 16px 72px}
+  html[data-theme] #quoteBar .q-text{font-size:17px}
+  html[data-theme] .subj-head h2{font-size:24px}
+  html[data-theme] .mod{padding:13px 14px; gap:12px}
+}
+
+/* ======================================================================
+   QUIZ PAGES
+   ====================================================================== */
+html[data-theme] body > header{background:color-mix(in srgb,var(--bg) 90%,transparent);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line); padding:12px 20px; gap:10px}
+html[data-theme] .htext h1{font-size:20px; line-height:1.2}
+html[data-theme] .htext p{font-size:12.5px; color:var(--muted); margin-top:3px}
+html[data-theme] body > header button{background:var(--panel); border:1px solid var(--line2); color:var(--txt);
+  border-radius:8px; padding:7px 13px; font-size:13.5px; font-weight:600; box-shadow:none}
+html[data-theme] body > header button:hover{border-color:var(--accent); color:var(--accent)}
+html[data-theme] body > header .btn-primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+html[data-theme] body > header .btn-primary:hover{background:var(--accent2); border-color:var(--accent2); color:var(--on-accent)}
+html[data-theme] .back-btn{color:var(--muted)}
+html[data-theme] #themeBtn{font-size:0; width:34px; height:34px; padding:0; position:relative}
+html[data-theme] #themeBtn::after{content:""; position:absolute; inset:0; margin:auto; width:17px; height:17px;
+  background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-theme="dark"] #themeBtn::after{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E");
+          mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/%3E%3C/svg%3E")}
+html[data-theme] .timer{background:var(--panel); border:1px solid var(--line2); box-shadow:none; border-radius:8px;
+  font-size:17px; font-weight:600; padding:5px 11px; letter-spacing:.02em}
+html[data-theme] .timer.warn{background:var(--bad); border-color:var(--bad); color:#fff}
+html[data-theme] .progress-wrap{height:3px; background:var(--line)}
+html[data-theme] .progress{background:var(--accent)}
+html[data-theme] .resume-note{color:var(--ok); font-weight:500}
+html[data-theme] .badge.pass{background:var(--okbg); color:var(--ok); border:1px solid color-mix(in srgb,var(--ok) 40%,transparent); box-shadow:none}
+html[data-theme] .badge.fail{background:var(--badbg); color:var(--bad); border:1px solid color-mix(in srgb,var(--bad) 40%,transparent); box-shadow:none}
+
+html[data-theme] main#quiz{padding-top:28px}
+html[data-theme] .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:22px 24px}
+html[data-theme] .card:hover{border-color:var(--line)}
+html[data-theme] .card-head{margin-bottom:10px}
+html[data-theme] .qnum{background:none; -webkit-background-clip:border-box; background-clip:border-box;
+  color:var(--accent); font:600 13px/1 "Be Vietnam Pro",system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase}
+html[data-theme] .pin{font-size:0; width:30px; height:30px; padding:0; margin-left:auto; opacity:1;
+  background:transparent; border:1px solid transparent; border-radius:7px; color:var(--faint); position:relative}
+html[data-theme] .pin::before{content:""; position:absolute; inset:0; margin:auto; width:16px; height:16px; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-theme] .pin:hover{color:var(--txt); background:var(--panel2); border-color:transparent}
+html[data-theme] .pin.on{color:var(--pin); background:var(--pinbg)}
+html[data-theme] .pin.on::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E");
+          mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-6-4-6 4z'/%3E%3C/svg%3E")}
+html[data-theme] .pin.on::after{content:none}
+html[data-theme] .stem{font-size:16px; line-height:1.7; color:var(--txt); margin-bottom:16px; max-width:75ch}
+html[data-theme] .opt{background:var(--panel); border:1px solid var(--line2); border-radius:8px; margin:8px 0;
+  padding:11px 14px; font-size:15px; line-height:1.5; color:var(--txt); font-weight:400; box-shadow:none;
+  transition:border-color .15s ease, background-color .15s ease}
+html[data-theme] .opt .lead{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
+  margin-right:12px; border-radius:6px; border:1px solid var(--line2); color:var(--muted);
+  font-size:12.5px; font-weight:600; vertical-align:1px}
+html[data-theme] .opt:hover{border-color:var(--accent); background:var(--panel); transform:none}
+html[data-theme] .opt.sel, html[data-theme][data-theme="light"] .opt.sel{border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent)}
+html[data-theme] .opt.sel .lead{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+html[data-theme] .opt.correct, html[data-theme][data-theme="light"] .opt.correct{border-color:var(--ok); background:var(--okbg); box-shadow:inset 0 0 0 1px var(--ok)}
+html[data-theme] .opt.wrong, html[data-theme][data-theme="light"] .opt.wrong{border-color:var(--bad); background:var(--badbg); box-shadow:inset 0 0 0 1px var(--bad)}
+html[data-theme] .opt.correct .lead, html[data-theme][data-theme="light"] .opt.correct .lead{background:var(--ok); border-color:var(--ok); color:#fff}
+html[data-theme] .opt.wrong .lead, html[data-theme][data-theme="light"] .opt.wrong .lead{background:var(--bad); border-color:var(--bad); color:#fff}
+html[data-theme] .qfig{border-radius:8px; box-shadow:none}
+html[data-theme] .stem .qtable{border-radius:8px; font-size:14px}
+html[data-theme] .stem .qtable thead th{background:var(--panel2); color:var(--txt); font-weight:600}
+
+/* explanation */
+html[data-theme] .expl{background:var(--bg)!important; border:1px solid var(--line)!important; border-radius:8px!important; color:var(--txt)}
+html[data-theme] .expl-head{background:transparent; border-bottom:1px solid var(--line); padding:12px 16px}
+html[data-theme] .expl-title{font:600 15px/1.2 "Source Serif 4",Georgia,serif; letter-spacing:-.005em}
+html[data-theme] .expl-answer{font-weight:600; font-size:11.5px}
+html[data-theme] .expl-content{padding:14px 16px; gap:10px}
+html[data-theme] .expl-choice{border-radius:8px; background:var(--panel); padding:12px 14px}
+html[data-theme] .expl-letter{border-radius:6px; font-weight:700}
+html[data-theme] .expl-state{font-weight:600; letter-spacing:.06em}
+html[data-theme] .expl-option-copy{font-weight:600}
+html[data-theme] .expl-reason, html[data-theme] .expl-note p{font-size:14px; line-height:1.7; color:var(--txt)}
+html[data-theme] .expl-note{border-radius:8px}
+html[data-theme] .expl-meta{border-radius:8px; border:1px solid var(--line); background:var(--panel)}
+html[data-theme] .expl-meta-row b{color:var(--muted); font-weight:600}
+html[data-theme] .expl-rich .los{color:var(--faint)}
+
+/* per-question note */
+html[data-theme] body .qnote{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px}
+html[data-theme] body .qnote-head{font-size:12.5px; font-weight:600; color:var(--muted)}
+html[data-theme] body .qnote-head .dot{color:var(--pin)}
+html[data-theme] body .qnote textarea{background:var(--bg); border:1px solid var(--line); border-radius:7px; font-size:14px}
+html[data-theme] body .qnote textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+html[data-theme] body .qnote textarea::placeholder{color:var(--faint); opacity:1}
+
+/* navigator */
+html[data-theme] #navPanel{background:var(--panel); border-left:1px solid var(--line); box-shadow:-20px 0 50px -20px rgba(0,0,0,.3)}
+html[data-theme] .nav-head{padding:14px 16px}
+html[data-theme] .nav-head b{font:600 17px/1.2 "Source Serif 4",Georgia,serif}
+html[data-theme] .chip{background:var(--panel); border:1px solid var(--line2); color:var(--muted); font-weight:500; padding:5px 10px}
+html[data-theme] .chip.active{background:var(--txt); border:1px solid var(--txt); color:var(--bg)}
+html[data-theme] .cell{background:var(--panel); border:1px solid var(--line2); border-radius:7px; font-weight:600; color:var(--txt)}
+html[data-theme] .cell:hover{border-color:var(--accent); transform:none}
+html[data-theme] .cell.answered, html[data-theme][data-theme="light"] .cell.answered{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+html[data-theme] .cell.correct, html[data-theme][data-theme="light"] .cell.correct{background:var(--okbg); border-color:var(--ok); color:var(--ok)}
+html[data-theme] .cell.wrong, html[data-theme][data-theme="light"] .cell.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad)}
+html[data-theme] .cell.pinned::after{content:""; top:3px; right:3px; width:6px; height:6px; border-radius:50%; background:var(--pin); font-size:0}
+html[data-theme] body #navGrid .cell.noted::before{content:""; top:3px; left:3px; width:6px; height:6px; border-radius:1px; background:var(--accent); font-size:0}
+
+/* overlays */
+html[data-theme] .overlay{background:var(--overlay); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
+html[data-theme] .modal{background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow-lift); padding:26px}
+html[data-theme] .modal h3{font-size:21px}
+html[data-theme] .modal p{color:var(--muted)}
+html[data-theme] .modal-actions button{border-radius:8px}
+
+/* floating tools */
+html[data-theme] body #qnotesFab, html[data-theme] body #baiiFab{border-radius:8px; font-weight:600; font-size:13.5px;
+  padding:10px 15px; box-shadow:var(--shadow-lift); filter:none}
+html[data-theme] body #qnotesFab{background:var(--accent); color:var(--on-accent)}
+html[data-theme] body #baiiFab{background:var(--panel); color:var(--txt); border:1px solid var(--line2)}
+html[data-theme] body #baiiFab:hover{border-color:var(--accent); color:var(--accent)}
+html[data-theme] body #qnotesFab:hover{background:var(--accent2)}
+html[data-theme] body #qnotesPanel, html[data-theme] body #baiiPanel{border-radius:12px; box-shadow:var(--shadow-lift)}
+html[data-theme] body #qnotesPanel .qnp-head b, html[data-theme] body #baiiPanel .bp-head b{font:600 15px/1.2 "Source Serif 4",Georgia,serif}
+html[data-theme] body #qnotesPanel .qnp-open, html[data-theme] body #baiiPanel .bp-open{color:var(--accent)}
+
+@media (max-width:860px){
+  html[data-theme] body .qnote{padding:10px}
+}
+@media (max-width:520px){
+  html[data-theme] body > header{padding:10px 14px}
+  html[data-theme] .htext h1{font-size:17px}
+  html[data-theme] .card{padding:16px}
+  html[data-theme] .opt{padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme] *{transition:none!important; animation-duration:.01ms!important}
+}
+/* the module intro gets its colour from JS as an inline left border; keep it a plain card */
+html[data-theme] #subjIntro{border-left-color:var(--line)!important}
+/* header actions read as text buttons; the animated icons carried the old palette */
+html[data-theme] body > header button lord-icon{display:none}
+html[data-theme] body .qnote-head .dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--pin); font-size:0; margin-right:2px}
+html[data-theme="dark"] .opt.correct .lead, html[data-theme="dark"] .opt.wrong .lead,
+html[data-theme="dark"] .expl-choice.is-correct .expl-letter{color:var(--on-accent)}
+html[data-theme="dark"] .timer.warn{color:var(--on-accent)}
+/* long display equations scroll inside the explanation instead of widening the page on phones */
+html[data-theme] .expl-content{grid-template-columns:minmax(0,1fr)}
+html[data-theme] .expl-content > *, html[data-theme] .expl-choice > *{min-width:0}
+html[data-theme] .expl-rich .kd, html[data-theme] .expl-rich .katex-display{max-width:100%; overflow-x:auto; overflow-y:hidden}
+/* phones: title on one line, actions on the next, so the sticky bar stays short */
+@media (max-width:520px){
+  html[data-theme] body > header{gap:6px; padding:8px 12px}
+  html[data-theme] body > header .htext{order:-1; flex:1 1 100%; min-width:0}
+  html[data-theme] body > header .htext p{display:none}
+  html[data-theme] body > header .htext h1{font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  html[data-theme] body > header button{padding:6px 10px; font-size:12.5px}
+  html[data-theme] body > header #themeBtn{width:30px; height:30px; padding:0}
+  html[data-theme] body > header .badge{font-size:12px; padding:4px 9px}
+  html[data-theme] body > header .timer{font-size:15px; padding:3px 8px; min-width:0}
+}
+html[data-theme] .fmla-f{scrollbar-width:thin}
+
+/* ======================================================================
+   LIBRARY (tailieu.html)
+   ====================================================================== */
+html[data-theme] .bk-cta, html[data-theme] .gate-go{background:var(--accent); color:var(--on-accent); border-radius:8px}
+html[data-theme] .gate-go:hover{background:var(--accent2)}
+html[data-theme] .tl-title b{font-family:"Source Serif 4",Georgia,serif; font-weight:600; letter-spacing:-.01em}
