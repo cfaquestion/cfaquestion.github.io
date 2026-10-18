@@ -170,6 +170,10 @@ html[data-theme] .subj{padding:0; background:var(--panel); border:1px solid var(
   box-shadow:var(--shadow); transition:border-color .2s ease, box-shadow .25s ease}
 html[data-theme] .subj > .subj-strip{height:3px; background:var(--c,var(--accent)); opacity:.9}
 html[data-theme] .subj > .subj-body{padding:18px 18px 18px; gap:10px}
+/* source cards on the home view are built without .subj-body, so the card pads itself */
+html[data-theme] .subj:not(:has(> .subj-body)){padding:18px 18px 20px; gap:10px}
+html[data-theme] .subj:not(:has(> .subj-body)) .subj-top{margin-bottom:4px}
+html[data-theme] .subj:not(:has(> .subj-body)) .meta{margin-top:0; line-height:1.6}
 html[data-theme] .subj:hover{transform:none; border-color:var(--line2); box-shadow:var(--shadow-lift)}
 html[data-theme] .subj.doing{border-color:color-mix(in srgb,var(--c,var(--accent)) 45%,var(--line));
   box-shadow:var(--shadow)}
