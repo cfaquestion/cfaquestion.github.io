@@ -334,9 +334,12 @@
     var f=(document.referrer.split("/").pop()||"").split(/[?#]/)[0];
     if(/\.html$/i.test(f) && !/^index\.html$/i.test(f)) localStorage.setItem("cfa:level", /^L2-/i.test(f)?"2":"1");
   }
-  var q=new URLSearchParams(location.search).get("level"); if(q==="1"||q==="2") localStorage.setItem("cfa:level", q);
+  var p=new URLSearchParams(location.search), q=p.get("level");
+  /* panel ghi chú nhúng trong trang làm bài: dùng level của đề đó, không đổi level đã lưu của hub */
+  if(p.get("embed")==="1" && (q==="1"||q==="2")) window.CFA_LEVEL=+q;
+  else if(q==="1"||q==="2") localStorage.setItem("cfa:level", q);
 }catch(e){}
-window.CFA_LEVEL=(function(){try{return localStorage.getItem("cfa:level")==="2"?2:1}catch(e){return 1}})();
+if(!window.CFA_LEVEL) window.CFA_LEVEL=(function(){try{return localStorage.getItem("cfa:level")==="2"?2:1}catch(e){return 1}})();
 document.documentElement.setAttribute("data-level", String(window.CFA_LEVEL));
 })();
 function setLevel(l){ try{localStorage.setItem("cfa:level", String(l)); localStorage.removeItem("cfa-nav");}catch(e){} location.href=location.pathname; }
@@ -681,6 +684,8 @@ function setLevel(l){ try{localStorage.setItem("cfa:level", String(l)); localSto
     .nt-ftitle:focus{outline:none}
     .nt-ftitle::placeholder{color:var(--muted);font-weight:600}
     .nt-del{flex:none;border:none;background:transparent;color:var(--muted);font:600 11.5px inherit;cursor:pointer;padding:2px 6px;border-radius:6px}
+    .nt-mv{flex:none;border:none;background:transparent;color:var(--muted);font:600 11.5px inherit;cursor:pointer;padding:2px 6px;border-radius:6px;white-space:nowrap}
+    .nt-mv:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
     .nt-del:hover{color:#e5484d;background:color-mix(in srgb,#e5484d 12%,transparent)}
     .nt-fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
     .nt-fsubj{flex:none;max-width:64%;border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--txt);font:600 12px inherit;padding:5px 8px;border-radius:8px;cursor:pointer}
@@ -2685,12 +2690,16 @@ function noteFileMap(){
   });
   NOTE_FILE_MAP=map; return map;
 }
+/* Ghi chú tách theo Level: đề Level II có tên file L2-*.html */
+function noteLevelOfSlug(slug){ return /^l2-/i.test(slug)?2:1; }
+function levelName(l){ return l===2?"Level II":"Level I"; }
 function collectNotes(){
   var meta=noteFileMap(), out=[];
   for(var i=0;i<localStorage.length;i++){
     var key=localStorage.key(i);
     if(!key || key.indexOf("cfa:note:")!==0) continue;
     var slug=key.slice(9);
+    if(noteLevelOfSlug(slug)!==window.CFA_LEVEL) continue;
     var m; try{ m=JSON.parse(localStorage.getItem(key)||"{}")||{}; }catch(e){ continue; }
     var info=meta[slug]||null;
     for(var qk in m){ if(!m.hasOwnProperty(qk)) continue;
@@ -2732,7 +2741,8 @@ function renderNotes(){
   var all=collectNotes();
   var q=(($("notesSearch")||{}).value||"").trim().toLowerCase();
   var files={}; all.forEach(function(x){ files[x.slug]=1; });
-  var fnAll=freeNotes();
+  var fnAll=freeNotesHere();
+  var nh=document.querySelector("#notesView .subj-head h2"); if(nh) nh.textContent="Ghi chú "+levelName(window.CFA_LEVEL);
   var cnt=$("notesCount"); if(cnt){
     var parts=[all.length+" ghi chú câu"];
     if(fnAll.length) parts.push(fnAll.length+" ghi chú tự do");
@@ -2742,7 +2752,7 @@ function renderNotes(){
   body.innerHTML="";
   var freeShown=renderFreeNotes(body,q);
   var list = q ? all.filter(function(x){ return (x.text+" "+x.subj+" "+x.mod+" câu "+x.qnum).toLowerCase().indexOf(q)>=0; }) : all;
-  if(!all.length && !fnAll.length){ body.innerHTML='<div class="nt-empty">Bạn chưa có ghi chú nào.<br>Nhấn <b>+ Thêm ghi chú</b> để tạo một ghi chú tự do, hoặc mở một đề bất kỳ và gõ vào ô 📝 <b>Ghi chú</b> bên phải mỗi câu.</div>'; return; }
+  if(!all.length && !fnAll.length){ body.innerHTML='<div class="nt-empty">Bạn chưa có ghi chú nào ở '+levelName(window.CFA_LEVEL)+'.<br>Nhấn <b>+ Thêm ghi chú</b> để tạo một ghi chú tự do, hoặc mở một đề bất kỳ và gõ vào ô 📝 <b>Ghi chú</b> bên phải mỗi câu.</div>'; return; }
   if(q && !freeShown && !list.length){ body.innerHTML='<div class="nt-empty">Không có ghi chú nào khớp “'+q.replace(/</g,"")+'”.</div>'; return; }
   if(!list.length) return;
   if(freeShown){ var qh=document.createElement("div"); qh.className="nt-freehead"; qh.innerHTML='<span class="nt-modname">Ghi chú theo câu hỏi</span>'; body.appendChild(qh); }
@@ -2802,10 +2812,18 @@ function ntSaveNote(slug,qk,val,st){
 
 /* ===== Ghi chú tự do — note tự tạo, không gắn với câu hỏi (localStorage cfa:freenotes = [{id,title,body,ts}]) ===== */
 function freeNotes(){ try{ var a=JSON.parse(localStorage.getItem("cfa:freenotes")||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function fnLevelOf(x){ return x&&x.level===2?2:1; }
+function freeNotesHere(){ return freeNotes().filter(function(x){ return fnLevelOf(x)===window.CFA_LEVEL; }); }
+function fnMoveLevel(id){
+  var to=window.CFA_LEVEL===2?1:2;
+  var arr=freeNotes();
+  for(var i=0;i<arr.length;i++){ if(arr[i].id===id){ arr[i].level=to; arr[i].ts=Date.now(); break; } }
+  freeNotesSave(arr); renderNotes();
+}
 function freeNotesSave(a){ try{ localStorage.setItem("cfa:freenotes", JSON.stringify(a)); }catch(e){} }
 function fnAddNote(){
   var arr=freeNotes();
-  arr.unshift({id:"fn"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), title:"", body:"", subjId:"", ts:Date.now()});
+  arr.unshift({id:"fn"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), title:"", body:"", subjId:"", level:window.CFA_LEVEL, ts:Date.now()});
   freeNotesSave(arr);
   var s=$("notesSearch"); if(s) s.value="";
   showNotes();
@@ -2836,7 +2854,9 @@ function fnCard(x,color){
   var ti=document.createElement("input"); ti.className="nt-ftitle"; ti.type="text"; ti.placeholder="Tiêu đề (tuỳ chọn)"; ti.value=x.title||""; ti.spellcheck=false;
   var exp=document.createElement("button"); exp.className="nt-exp"; exp.type="button"; exp.textContent="⤢"; exp.title="Phóng to";
   var del=document.createElement("button"); del.className="nt-del"; del.type="button"; del.textContent="Xoá"; del.title="Xoá ghi chú";
-  meta.appendChild(ti); meta.appendChild(exp); meta.appendChild(del);
+  var mv=document.createElement("button"); mv.className="nt-mv"; mv.type="button";
+  mv.textContent="→ "+(window.CFA_LEVEL===2?"Level I":"Level II"); mv.title="Chuyển ghi chú này sang "+levelName(window.CFA_LEVEL===2?1:2);
+  meta.appendChild(ti); meta.appendChild(exp); meta.appendChild(mv); meta.appendChild(del);
   var ta=document.createElement("textarea"); ta.className="nt-note"; ta.spellcheck=false; ta.value=x.body||""; ta.placeholder="Nội dung ghi chú…";
   var bar=document.createElement("div"); bar.className="nt-fbar";
   var sel=document.createElement("select"); sel.className="nt-fsubj"; sel.title="Gán cho môn";
@@ -2853,10 +2873,11 @@ function fnCard(x,color){
   sel.addEventListener("change", function(){ fnUpdate(id,"subjId",sel.value); renderNotes(); });
   exp.addEventListener("click", function(){ ntOpenFree(id); });
   del.addEventListener("click", function(){ fnDelete(id); });
+  mv.addEventListener("click", function(){ fnMoveLevel(id); });
   return card;
 }
 function renderFreeNotes(body,q){
-  var arr=freeNotes(), sm=fnSubjMeta();
+  var arr=freeNotesHere(), sm=fnSubjMeta();
   var list = q ? arr.filter(function(x){
     var sn=(x.subjId&&sm[x.subjId])?sm[x.subjId].name:"";
     return ((x.title||"")+" "+(x.body||"")+" "+sn).toLowerCase().indexOf(q)>=0;

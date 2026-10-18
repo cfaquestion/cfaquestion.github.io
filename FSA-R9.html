@@ -995,7 +995,7 @@ render();
 <button id="qnotesFab" type="button" onclick="qnotesOpen()" title="Ghi chú của tôi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 10h6M8 14h8M8 18h5"/></svg><span>Ghi chú</span></button>
 <div id="qnotesOverlay" onclick="qnotesClose()"></div>
 <div id="qnotesPanel" aria-hidden="true">
-  <div class="qnp-head" id="qnotesHead"><span class="qnp-grip" aria-hidden="true">⠿</span><b>Ghi chú của tôi</b><a class="qnp-open" href="index.html?view=notes" target="_blank" rel="noopener">Mở trang ↗</a><button type="button" class="qnp-x" onclick="qnotesClose()" title="Đóng (Esc)">✕</button></div>
+  <div class="qnp-head" id="qnotesHead"><span class="qnp-grip" aria-hidden="true">⠿</span><b>Ghi chú của tôi</b><a class="qnp-open" href="index.html?view=notes&level=1" target="_blank" rel="noopener">Mở trang ↗</a><button type="button" class="qnp-x" onclick="qnotesClose()" title="Đóng (Esc)">✕</button></div>
   <iframe id="qnotesFrame" title="Ghi chú của tôi" loading="lazy"></iframe>
 </div>
 <script id="qnotes-panel-js">
@@ -1004,7 +1004,7 @@ render();
   function P(){return document.getElementById("qnotesPanel");}
   window.qnotesOpen=function(){
     var fr=document.getElementById("qnotesFrame");
-    if(!loaded){ fr.src="index.html?embed=1&view=notes"; loaded=true; }
+    if(!loaded){ fr.src="index.html?embed=1&view=notes&level=1"; loaded=true; }
     P().classList.add("open"); document.getElementById("qnotesOverlay").classList.add("show"); P().setAttribute("aria-hidden","false");
   };
   window.qnotesClose=function(){
