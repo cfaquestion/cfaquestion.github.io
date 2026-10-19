@@ -2532,12 +2532,14 @@ function renderProgress(){
     pgMetricCard("","Câu đã làm", qAnswered.toLocaleString("vi-VN"), (tot ? (corr+"/"+tot+" đúng khi chấm") : "trên tất cả các đề")) +
     pgMetricCard("","Chuỗi ngày học", streak+" ngày", streak>=2 ? "Giữ phong độ nhé!" : "Làm bài hôm nay để nối chuỗi");
 
+  /* tỉ trọng của môn = số câu của môn / tổng số câu các môn (không tính đề thi thử) */
+  var qAll = 0; rows.forEach(function(r){ r.q = totalQ(r.s); qAll += r.q; });
   $("pgSubjects").innerHTML = rows.map(function(r){
-    var c = subjColor(r.s), w = SUBJ_WEIGHT[r.s.id];
+    var c = subjColor(r.s), w = qAll ? Math.round(r.q/qAll*1000)/10 : 0;
     return '<div class="pg-row">'+
       '<div class="pg-name"><span class="pg-dot" style="background:'+c+'"></span>'+
         '<span class="pg-tt" title="'+r.s.name+'">'+r.s.name+'</span>'+
-        (w?('<span class="pg-w">'+w+'%</span>'):'')+'</div>'+
+        (qAll?('<span class="pg-w" title="'+r.q.toLocaleString("vi-VN")+' / '+qAll.toLocaleString("vi-VN")+' câu (không tính đề thi thử)">'+w+'%</span>'):'')+'</div>'+
       '<div class="pg-bar"><i style="width:'+r.val+'%;background:'+c+'"></i></div>'+
       '<div class="pg-pct">'+r.val+'%</div></div>';
   }).join("");
