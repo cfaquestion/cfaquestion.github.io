@@ -2446,8 +2446,6 @@ window.addEventListener("pageshow", ()=>{
 </script>
 <script id="progress-js">
 /* ===== Mục riêng "Tiến độ" — dashboard tính từ dữ liệu thật trong localStorage ===== */
-const SUBJ_WEIGHT = { ethics:17, quant:8, econ:8, fsa:13, ci:8, equity:13, fi:12, deriv:6, alt:8, pm:10 };
-if(window.CFA_LEVEL===2) Object.assign(SUBJ_WEIGHT, { ethics:12.5, quant:7.5, econ:7.5, fsa:12.5, ci:7.5, equity:12.5, fi:12.5, deriv:7.5, alt:7.5, pm:12.5 });
 
 function pgMetricCard(ic,label,val,sub){
   return '<div class="pg-metric"><div class="pg-ml">'+label+'</div>'+
@@ -2515,9 +2513,11 @@ function renderProgress(){
     var st = subjStats(s);
     return {s:s, val:(st.pct!=null?st.pct:0), score:st.pct};
   });
-  var wsum=0, wden=0;
-  rows.forEach(function(r){ var w=SUBJ_WEIGHT[r.s.id]||0; wsum += w*r.val; wden += w; });
-  var overall = wden ? Math.round(wsum/wden) : 0;
+  /* tỉ trọng của môn = số câu của môn / tổng số câu các môn (không tính đề thi thử);
+     dùng chung cho "Tổng tiến độ" và ô % cạnh từng môn */
+  var qAll = 0; rows.forEach(function(r){ r.q = totalQ(r.s); qAll += r.q; });
+  var wsum = 0; rows.forEach(function(r){ wsum += r.q*r.val; });
+  var overall = qAll ? Math.round(wsum/qAll) : 0;
 
   var gradedAll=0, corr=0, tot=0;
   HUB.forEach(function(s){ var st = subjStats(s); gradedAll += st.gradedCount; corr += st.correct; tot += st.total; });
@@ -2527,13 +2527,11 @@ function renderProgress(){
   HUB.forEach(function(s){ s.modules.forEach(function(m){ var p=getProg(m.file); if(p) qAnswered += (p.done||0); }); });
 
   $("pgMetrics").innerHTML =
-    pgMetricCard("","Tổng tiến độ", overall+"%", "điểm TB có trọng số CFA") +
+    pgMetricCard("","Tổng tiến độ", overall+"%", "điểm TB theo tỉ trọng số câu") +
     pgMetricCard("","Đề đã nộp", gradedAll, (avgScore!=null ? ("điểm TB "+avgScore+"%") : "chưa chấm đề nào")) +
     pgMetricCard("","Câu đã làm", qAnswered.toLocaleString("vi-VN"), (tot ? (corr+"/"+tot+" đúng khi chấm") : "trên tất cả các đề")) +
     pgMetricCard("","Chuỗi ngày học", streak+" ngày", streak>=2 ? "Giữ phong độ nhé!" : "Làm bài hôm nay để nối chuỗi");
 
-  /* tỉ trọng của môn = số câu của môn / tổng số câu các môn (không tính đề thi thử) */
-  var qAll = 0; rows.forEach(function(r){ r.q = totalQ(r.s); qAll += r.q; });
   $("pgSubjects").innerHTML = rows.map(function(r){
     var c = subjColor(r.s), w = qAll ? Math.round(r.q/qAll*1000)/10 : 0;
     return '<div class="pg-row">'+
