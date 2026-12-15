@@ -1369,5 +1369,120 @@ render();
 })();
 </script>
 <!--restart-confirm-end-->
+<!--qcheck-start-->
+<style id="qcheck-css">
+  .qcheck-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 4px}
+  .qcheck-btn{font:inherit;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+  .qcheck-btn:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+  .qcheck-btn:disabled{opacity:.45;cursor:not-allowed}
+  .qcheck-btn.redo{border-color:var(--line);color:var(--muted);background:transparent}
+  .qcheck-msg{font-size:14px;font-weight:600}
+  .qcheck-msg.ok{color:#16a34a}
+  .qcheck-msg.no{color:#dc2626}
+  .qcheck-msg.hint{color:var(--muted);font-weight:500}
+  body.qcheck-graded .qcheck-bar{display:none}
+</style>
+<script id="qcheck-js">
+/* ===== Kiểm tra đáp án từng câu (không cần nộp cả bài) ===== */
+(function(){
+  if(typeof render!=="function" || typeof pick!=="function" || !CFG.hasAnswers) return;
+  var CKEY = "cfa:qcheck:" + PROG_KEY.replace(/^cfa:prog:/,"");
+  var checked = {};
+  try{ checked = JSON.parse(localStorage.getItem(CKEY)||"{}")||{}; }catch(e){ checked = {}; }
+  function saveChecked(){
+    try{
+      if(Object.keys(checked).length) localStorage.setItem(CKEY, JSON.stringify(checked));
+      else localStorage.removeItem(CKEY);
+    }catch(e){}
+  }
+  function bar(i){ return document.getElementById("qcheck-"+i); }
+
+  function paintOne(i){
+    var q = DATA[i], card = $("q-"+i), b = bar(i);
+    if(!card || !b || graded) return;
+    var btn = b.querySelector(".qcheck-btn"), msg = b.querySelector(".qcheck-msg");
+    var opts = card.querySelectorAll(".opt");
+    var e = $("expl-"+i);
+    if(checked[i] && answers[i]!==undefined){
+      opts.forEach(function(o){ o.classList.remove("sel","correct","wrong"); });
+      var cb = $("opt-"+i+"-"+q.ans); if(cb) cb.classList.add("correct");
+      var ok = answers[i]===q.ans;
+      if(!ok){ var wb = $("opt-"+i+"-"+answers[i]); if(wb) wb.classList.add("wrong"); }
+      if(e) e.classList.add("show");
+      msg.className = "qcheck-msg " + (ok?"ok":"no");
+      msg.textContent = ok ? "✓ Chính xác!" : "✗ Chưa đúng — đáp án đúng là " + q.ans;
+      btn.textContent = "↺ Làm lại câu này"; btn.classList.add("redo"); btn.disabled = false;
+    }else{
+      if(checked[i]){ delete checked[i]; saveChecked(); }
+      opts.forEach(function(o){ o.classList.remove("correct","wrong"); });
+      if(answers[i]!==undefined){ var sb=$("opt-"+i+"-"+answers[i]); if(sb) sb.classList.add("sel"); }
+      if(e) e.classList.remove("show");
+      msg.className = "qcheck-msg hint"; msg.textContent = "";
+      btn.textContent = "Kiểm tra đáp án"; btn.classList.remove("redo");
+      btn.disabled = answers[i]===undefined;
+    }
+  }
+  function onClick(i){
+    if(graded) return;
+    if(checked[i]){ delete checked[i]; }
+    else{
+      if(answers[i]===undefined) return;
+      checked[i] = true;
+    }
+    saveChecked(); paintOne(i); refreshNav();
+  }
+  function attachBars(){
+    document.body.classList.toggle("qcheck-graded", !!graded);
+    DATA.forEach(function(q,i){
+      if(!q.ans) return;
+      var card = $("q-"+i); if(!card || bar(i)) return;
+      var b = document.createElement("div"); b.className = "qcheck-bar"; b.id = "qcheck-"+i;
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "qcheck-btn";
+      btn.onclick = function(){ onClick(i); };
+      var msg = document.createElement("span"); msg.className = "qcheck-msg";
+      b.appendChild(btn); b.appendChild(msg);
+      var opts = card.querySelector(".opts");
+      if(opts && opts.nextSibling) card.insertBefore(b, opts.nextSibling); else card.appendChild(b);
+      paintOne(i);
+    });
+  }
+
+  // Câu đã kiểm tra thì khoá lựa chọn cho tới khi bấm "Làm lại câu này"
+  var _pick = pick;
+  pick = function(i, L){
+    if(checked[i] && !graded) return;
+    _pick(i, L);
+    paintOne(i);
+  };
+  var _render = render;
+  render = function(){ _render(); attachBars(); };
+  var _grade = grade;
+  grade = function(a){ _grade(a); document.body.classList.add("qcheck-graded"); };
+  function clearAll(){ checked = {}; saveChecked(); document.body.classList.remove("qcheck-graded"); }
+  if(typeof window.rcConfirm==="function"){
+    var _rc = window.rcConfirm;
+    window.rcConfirm = function(){ clearAll(); _rc(); };
+  }else{
+    var _restart = restart;
+    restart = function(){ clearAll(); _restart(); };
+  }
+  // Tô màu ô câu đã kiểm tra trong danh sách câu
+  var _refresh = window.refreshNav;
+  window.refreshNav = function(){
+    _refresh.apply(this, arguments);
+    if(graded) return;
+    Object.keys(checked).forEach(function(i){
+      var c = $("cell-"+i); if(!c || answers[i]===undefined) return;
+      c.classList.remove("answered");
+      c.classList.add(answers[i]===DATA[i].ans ? "correct" : "wrong");
+    });
+  };
+
+  attachBars();
+  refreshNav();
+})();
+</script>
+<!--qcheck-end-->
 </body>
 </html>
