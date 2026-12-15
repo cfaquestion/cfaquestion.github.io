@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BA II Plus (Web) — Full</title>
+<title>Máy tính BA II Plus & bảng tra critical value</title>
 <style>
   :root{
     --body:#1b2a2f; --body2:#22353b; --screen:#a9c2a4; --screentxt:#14241a;
@@ -50,9 +50,74 @@
   .baii-hint{margin-top:11px;font-size:10px;color:#8fa6a3;text-align:center;line-height:1.6}
   .baii-hint b{color:var(--gold)}
   .baii-hint code{color:#cfe0dd;background:rgba(255,255,255,.06);padding:0 3px;border-radius:3px}
+
+  /* ---- tabs: calculator | critical-value table ---- */
+  .tool-tabs{width:360px;max-width:100%;margin:0 auto 10px;display:flex;gap:6px;background:#17262a;padding:4px;border-radius:12px}
+  .tool-tabs button{flex:1;border:none;border-radius:9px;padding:8px 6px;font:700 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:transparent;color:#8fa6a3;cursor:pointer}
+  .tool-tabs button.on{background:linear-gradient(180deg,#48595f,#39494f);color:#eef3f2;box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+  .hidden{display:none!important}
+  .cv-wrap{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;width:360px;max-width:100%;margin:0 auto;
+    background:linear-gradient(160deg,var(--body),var(--body2));border-radius:22px;padding:16px 14px 18px;color:#dbe7e5;
+    box-shadow:0 12px 40px var(--shadow),inset 0 1px 0 rgba(255,255,255,.05);font-size:13px}
+  .cv-wrap h3{margin:0 4px 12px;font-size:11px;letter-spacing:.5px;color:#cfe0dd;display:flex;justify-content:space-between}
+  .cv-wrap h3 b{color:var(--gold);font-size:13px;letter-spacing:1px}
+  .cv-seg{display:flex;gap:5px;margin-bottom:10px}
+  .cv-seg button{flex:1;border:none;border-radius:8px;padding:8px 0;font-weight:700;font-size:13px;cursor:pointer;
+    background:linear-gradient(180deg,#48595f,#39494f);color:#eef3f2;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .cv-seg button.on{background:linear-gradient(180deg,#f2cb3f,#d9a400);color:#2a2200}
+  .cv-row{display:flex;gap:8px;margin-bottom:9px;align-items:center}
+  .cv-row label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;color:#8fa6a3;letter-spacing:.3px}
+  .cv-row input,.cv-row select{width:100%;border:2px solid #14241a;border-radius:7px;background:var(--screen);color:var(--screentxt);
+    font:700 15px "SF Mono",Menlo,Consolas,monospace;padding:6px 8px;outline:none}
+  .cv-chips{display:flex;gap:4px;flex-wrap:wrap;margin:-3px 0 10px}
+  .cv-chips button{border:none;border-radius:6px;padding:4px 7px;font:700 11px "SF Mono",Menlo,Consolas,monospace;cursor:pointer;
+    background:#2c3d42;color:#cfe0dd}
+  .cv-chips button.on{background:var(--gold);color:#2a2200}
+  .cv-out{background:var(--screen);border:2px solid #14241a;border-radius:8px;padding:8px 12px;margin:4px 0 12px;color:var(--screentxt);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+  .cv-out .cv-lbl{font-size:10px;font-weight:800;letter-spacing:.4px}
+  .cv-out .cv-val{font:700 24px "SF Mono",Menlo,Consolas,monospace;text-align:right;line-height:1.15;word-break:break-word}
+  .cv-out .cv-note{font-size:10.5px;font-weight:600;margin-top:2px}
+  .cv-tbl{width:100%;border-collapse:collapse;font:600 11.5px "SF Mono",Menlo,Consolas,monospace;margin-bottom:12px}
+  .cv-tbl th,.cv-tbl td{padding:4px 3px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)}
+  .cv-tbl th{color:var(--gold);font-weight:800;font-size:10.5px}
+  .cv-tbl td:first-child,.cv-tbl th:first-child{text-align:left;color:#8fa6a3}
+  .cv-tbl tr.me td{background:rgba(233,189,31,.10)}
+  .cv-tbl td.hit{background:var(--gold)!important;color:#2a2200;border-radius:4px}
+  .cv-cap{font-size:10.5px;color:#8fa6a3;margin:0 2px 5px}
+  .cv-sep{border-top:1px solid rgba(255,255,255,.08);margin:4px 0 10px}
 </style>
 </head>
 <body>
+<div class="tool-tabs" role="tablist">
+  <button type="button" id="tabCalc" class="on" role="tab">Máy tính BA II Plus</button>
+  <button type="button" id="tabCv" role="tab">Tra bảng critical value</button>
+</div>
+<div class="cv-wrap hidden" id="cv">
+  <h3><span>BẢNG TRA THEO df</span><b>CRITICAL VALUE</b></h3>
+  <div class="cv-seg" id="cvDist">
+    <button type="button" data-d="z">z</button><button type="button" data-d="t" class="on">t</button>
+    <button type="button" data-d="chi">χ²</button><button type="button" data-d="F">F</button>
+  </div>
+  <div class="cv-row">
+    <label id="cvDf1L"><span id="cvDf1T">df</span><input id="cvDf1" type="number" min="1" step="1" value="20" inputmode="numeric"></label>
+    <label id="cvDf2L" class="hidden">df2 (mẫu số)<input id="cvDf2" type="number" min="1" step="1" value="10" inputmode="numeric"></label>
+    <label>α (mức ý nghĩa)<input id="cvA" type="number" min="0.0001" max="0.9999" step="0.005" value="0.05" inputmode="decimal"></label>
+  </div>
+  <div class="cv-chips" id="cvChips"></div>
+  <div class="cv-seg" id="cvTail">
+    <button type="button" data-t="two" class="on">Hai phía</button><button type="button" data-t="right">Phía phải</button><button type="button" data-t="left">Phía trái</button>
+  </div>
+  <div class="cv-out"><div class="cv-lbl" id="cvLbl">CRITICAL VALUE</div><div class="cv-val" id="cvVal">–</div><div class="cv-note" id="cvNote"></div></div>
+  <div class="cv-cap" id="cvCap"></div>
+  <table class="cv-tbl" id="cvTbl"></table>
+  <div class="cv-sep"></div>
+  <div class="cv-row">
+    <label>Thống kê kiểm định (tính p-value)<input id="cvStat" type="number" step="any" placeholder="vd 2.31" inputmode="decimal"></label>
+  </div>
+  <div class="cv-out"><div class="cv-lbl">P-VALUE</div><div class="cv-val" id="cvP">–</div><div class="cv-note" id="cvPNote"></div></div>
+</div>
 <div class="baii-wrap" id="baii">
   <div class="baii-brand"><span>FINANCIAL CALCULATOR</span><b>BA II PLUS</b></div>
   <div class="baii-screen">
@@ -958,7 +1023,8 @@
 
   // Keyboard
   window.addEventListener("keydown",function(e){
-    var t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")) return;
+    var t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")) return;
+    if(window.__cvActive) return;
     if(/^[0-9]$/.test(e.key)){ handle(e.key); e.preventDefault(); return; }
     var m={".":".","+":"+","-":"-","*":"*","/":"/","(":"OPEN",")":"CLOSE","^":"yx","%":"%"};
     if(e.key==="Enter"||e.key==="="){ handle("="); e.preventDefault(); return; }
@@ -972,6 +1038,131 @@
   render();
   // expose for tests
   window.__baii={handle:handle,S:S,npv:npv,irr:irr,tvmSolve:tvmSolve,bondCompute:bondCompute,depSchedule:depSchedule,statResults:statResults,amortRange:amortRange};
+})();
+</script>
+<script>
+"use strict";
+/* ============================================================
+   Critical-value lookup by df: z, Student t, chi-square, F.
+   Exact CDFs (regularized incomplete gamma / beta), inverted by bisection.
+   ============================================================ */
+(function(){
+  function gammaln(x){ var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+    var y=x,t=x+5.5; t-=(x+0.5)*Math.log(t); var s=1.000000000190015; for(var j=0;j<6;j++) s+=c[j]/++y; return -t+Math.log(2.5066282746310005*s/x); }
+  function gammaP(a,x){ // regularized lower incomplete gamma
+    if(x<=0) return 0;
+    var gl=gammaln(a);
+    if(x<a+1){ var ap=a,sum=1/a,del=sum; for(var n=0;n<1000;n++){ ap++; del*=x/ap; sum+=del; if(Math.abs(del)<Math.abs(sum)*1e-15) break; }
+      return sum*Math.exp(-x+a*Math.log(x)-gl); }
+    var b=x+1-a,c=1/1e-300,d=1/b,h=d;
+    for(var i=1;i<1000;i++){ var an=-i*(i-a); b+=2; d=an*d+b; if(Math.abs(d)<1e-300)d=1e-300; c=b+an/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d; var dl=d*c; h*=dl; if(Math.abs(dl-1)<1e-15) break; }
+    return 1-Math.exp(-x+a*Math.log(x)-gl)*h;
+  }
+  function betacf(a,b,x){ var qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap; if(Math.abs(d)<1e-300)d=1e-300; d=1/d; var h=d;
+    for(var m=1;m<=1000;m++){ var m2=2*m, aa=m*(b-m)*x/((qam+m2)*(a+m2));
+      d=1+aa*d; if(Math.abs(d)<1e-300)d=1e-300; c=1+aa/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d; h*=d*c;
+      aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2)); d=1+aa*d; if(Math.abs(d)<1e-300)d=1e-300; c=1+aa/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d;
+      var del=d*c; h*=del; if(Math.abs(del-1)<1e-15) break; }
+    return h; }
+  function ibeta(x,a,b){ if(x<=0) return 0; if(x>=1) return 1;
+    var bt=Math.exp(gammaln(a+b)-gammaln(a)-gammaln(b)+a*Math.log(x)+b*Math.log(1-x));
+    return (x<(a+1)/(a+b+2)) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b; }
+  // survival functions P(X > x)
+  function sfZ(x){ var p=0.5*gammaP(0.5,x*x/2); return x>=0?0.5-p:0.5+p; }
+  function sfT(x,df){ var tail=0.5*ibeta(df/(df+x*x),df/2,0.5); return x>=0?tail:1-tail; }
+  function sfChi(x,df){ return x<=0?1:1-gammaP(df/2,x/2); }
+  function sfF(x,d1,d2){ return x<=0?1:1-ibeta(d1*x/(d1*x+d2),d1/2,d2/2); }
+  function sf(d,x,a,b){ return d==="z"?sfZ(x):d==="t"?sfT(x,a):d==="chi"?sfChi(x,a):sfF(x,a,b); }
+  // x such that P(X > x) = p
+  function inv(d,p,a,b){
+    var pos=(d==="chi"||d==="F"), lo=pos?0:-1, hi=1;
+    while(sf(d,hi,a,b)>p && hi<1e12) hi*=2;
+    if(!pos) while(sf(d,lo,a,b)<p && lo>-1e12) lo*=2;
+    for(var i=0;i<300;i++){ var m=(lo+hi)/2; if(sf(d,m,a,b)>p) lo=m; else hi=m; }
+    return (lo+hi)/2; }
+
+  var st={d:"t",tail:"two"};
+  var $=function(id){return document.getElementById(id);};
+  var ALPHAS=[0.10,0.05,0.025,0.01,0.005,0.001];
+  function f4(v){ return isFinite(v)?v.toFixed(4):"–"; }
+  function f3(v){ return isFinite(v)?v.toFixed(3):"–"; }
+  function num(id,def){ var v=parseFloat($(id).value); return isFinite(v)?v:def; }
+  function dfs(){ var a=Math.max(1,Math.round(num("cvDf1",1))), b=Math.max(1,Math.round(num("cvDf2",1))); return [a,b]; }
+  // critical values for a tail type
+  function crit(d,alpha,tail,a,b){
+    if(tail==="right") return {hi:inv(d,alpha,a,b)};
+    if(tail==="left") return {lo:inv(d,1-alpha,a,b)};
+    return {lo:inv(d,1-alpha/2,a,b), hi:inv(d,alpha/2,a,b)};
+  }
+  function distName(d,a,b){ return d==="z"?"z":d==="t"?"t(df="+a+")":d==="chi"?"χ²(df="+a+")":"F("+a+", "+b+")"; }
+  function update(){
+    var d=st.d, ab=dfs(), a=ab[0], b=ab[1], alpha=num("cvA",0.05);
+    $("cvDf1L").classList.toggle("hidden",d==="z");
+    $("cvDf2L").classList.toggle("hidden",d!=="F");
+    $("cvDf1T").textContent = d==="F"?"df1 (tử số)":"df";
+    Array.prototype.forEach.call($("cvChips").children,function(c){ c.classList.toggle("on",+c.dataset.a===alpha); });
+    if(!(alpha>0&&alpha<1)){ $("cvVal").textContent="α phải trong (0, 1)"; $("cvNote").textContent=""; return; }
+    var c=crit(d,alpha,st.tail,a,b), sym=(d==="z"||d==="t");
+    var txt, note;
+    if(st.tail==="two"){
+      txt = sym ? "± "+f4(c.hi) : f4(c.lo)+"  |  "+f4(c.hi);
+      note = sym ? "Bác bỏ H₀ nếu |thống kê| > "+f4(c.hi)+" (α/2 = "+(alpha/2)+" mỗi phía)"
+                 : "Bác bỏ H₀ nếu thống kê < "+f4(c.lo)+" hoặc > "+f4(c.hi);
+    } else if(st.tail==="right"){ txt=f4(c.hi); note="Bác bỏ H₀ nếu thống kê > "+f4(c.hi); }
+    else { txt=f4(c.lo); note="Bác bỏ H₀ nếu thống kê < "+f4(c.lo); }
+    $("cvLbl").textContent="CRITICAL VALUE · "+distName(d,a,b);
+    $("cvVal").textContent=txt; $("cvNote").textContent=note;
+    table(d,a,b,alpha);
+    pval(d,a,b);
+  }
+  // the classic printed table: rows = df around the chosen one, columns = upper-tail area
+  function table(d,a,b,alpha){
+    var tail=st.tail, cols=ALPHAS.slice();
+    var colA = tail==="two" ? alpha/2 : alpha; // area looked up in an upper-tail table
+    if(cols.indexOf(colA)<0){ cols.push(colA); cols.sort(function(x,y){return y-x;}); }
+    var rows=[];
+    if(d==="z") rows=[{k:"z",a:a}];
+    else { var key=a; for(var r=Math.max(1,key-2); r<=key+2; r++) rows.push({k:r,a:r}); if(d==="t") rows.push({k:"∞",z:true}); }
+    var lower = (tail==="left") && (d==="z"||d==="t");
+    var h="<tr><th>"+(d==="F"?"df1\\α":"df\\α")+"</th>";
+    cols.forEach(function(c){ h+="<th>"+c+"</th>"; }); h+="</tr>";
+    rows.forEach(function(r){
+      var me=(d==="z")||(r.k===a);
+      h+="<tr"+(me?" class='me'":"")+"><td>"+r.k+"</td>";
+      cols.forEach(function(c){
+        var v = r.z ? inv("z",c) : inv(d,c,r.a,b);
+        if(tail==="left") v = r.z ? -inv("z",c) : inv(d,1-c,r.a,b);
+        h+="<td"+(me&&c===colA?" class='hit'":"")+">"+f3(v)+"</td>"; });
+      h+="</tr>"; });
+    $("cvTbl").innerHTML=h;
+    var what = tail==="left" ? "diện tích đuôi TRÁI = α" : "diện tích đuôi PHẢI = "+(tail==="two"?"α/2":"α");
+    $("cvCap").textContent = "Bảng tra "+(d==="F"?"F với df2 = "+b+", ":"")+"cột = "+what+(d==="t"?"; hàng ∞ = z":"")+". Ô vàng là giá trị đang chọn.";
+  }
+  function pval(d,a,b){
+    var raw=$("cvStat").value, x=parseFloat(raw);
+    if(raw===""||!isFinite(x)){ $("cvP").textContent="–"; $("cvPNote").textContent="Nhập thống kê để xem p-value theo kiểu kiểm định đang chọn."; return; }
+    var r=sf(d,x,a,b), p;
+    if(st.tail==="right") p=r; else if(st.tail==="left") p=1-r;
+    else p = (d==="z"||d==="t") ? 2*Math.min(r,1-r) : Math.min(1,2*Math.min(r,1-r));
+    $("cvP").textContent=p<1e-4?p.toExponential(3):p.toFixed(4);
+    var alpha=num("cvA",0.05);
+    $("cvPNote").textContent = p<alpha ? "p < α = "+alpha+" → bác bỏ H₀" : "p ≥ α = "+alpha+" → chưa bác bỏ H₀";
+  }
+  ALPHAS.forEach(function(a){ var bt=document.createElement("button"); bt.type="button"; bt.textContent=a; bt.dataset.a=a;
+    bt.onclick=function(){ $("cvA").value=a; update(); }; $("cvChips").appendChild(bt); });
+  function seg(id,attr,key){ Array.prototype.forEach.call($(id).children,function(bt){ bt.onclick=function(){
+    Array.prototype.forEach.call($(id).children,function(x){x.classList.remove("on");}); bt.classList.add("on"); st[key]=bt.dataset[attr]; update(); }; }); }
+  seg("cvDist","d","d"); seg("cvTail","t","tail");
+  ["cvDf1","cvDf2","cvA","cvStat"].forEach(function(id){ $(id).addEventListener("input",update); });
+
+  // tabs
+  function showTab(cv){ $("cv").classList.toggle("hidden",!cv); $("baii").classList.toggle("hidden",cv);
+    $("tabCv").classList.toggle("on",cv); $("tabCalc").classList.toggle("on",!cv); window.__cvActive=cv;
+    try{ history.replaceState(null,"",cv?"#bang":location.pathname+location.search); }catch(e){} }
+  $("tabCalc").onclick=function(){showTab(false);}; $("tabCv").onclick=function(){showTab(true);};
+  update();
+  if(location.hash==="#bang") showTab(true);
+  window.__cv={inv:inv,sf:sf,crit:crit};
 })();
 </script>
 </body>
