@@ -1374,7 +1374,7 @@ render();
     border:1px solid var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
   .qcheck-btn:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
   .qcheck-btn:disabled{opacity:.45;cursor:not-allowed}
-  .qcheck-btn.redo{border-color:var(--line);color:var(--muted);background:transparent}
+  .qcheck-btn.done{border-color:var(--line);color:var(--muted);background:transparent}
   .qcheck-msg{font-size:14px;font-weight:600}
   .qcheck-msg.ok{color:#16a34a}
   .qcheck-msg.no{color:#dc2626}
@@ -1410,24 +1410,21 @@ render();
       if(e) e.classList.add("show");
       msg.className = "qcheck-msg " + (ok?"ok":"no");
       msg.textContent = ok ? "✓ Chính xác!" : "✗ Chưa đúng — đáp án đúng là " + q.ans;
-      btn.textContent = "↺ Làm lại câu này"; btn.classList.add("redo"); btn.disabled = false;
+      btn.textContent = "Đã kiểm tra"; btn.classList.add("done"); btn.disabled = true;
     }else{
       if(checked[i]){ delete checked[i]; saveChecked(); }
       opts.forEach(function(o){ o.classList.remove("correct","wrong"); });
       if(answers[i]!==undefined){ var sb=$("opt-"+i+"-"+answers[i]); if(sb) sb.classList.add("sel"); }
       if(e) e.classList.remove("show");
       msg.className = "qcheck-msg hint"; msg.textContent = "";
-      btn.textContent = "Kiểm tra đáp án"; btn.classList.remove("redo");
+      btn.textContent = "Kiểm tra đáp án"; btn.classList.remove("done");
       btn.disabled = answers[i]===undefined;
     }
   }
   function onClick(i){
     if(graded) return;
-    if(checked[i]){ delete checked[i]; }
-    else{
-      if(answers[i]===undefined) return;
-      checked[i] = true;
-    }
+    if(checked[i] || answers[i]===undefined) return;
+    checked[i] = true;
     saveChecked(); paintOne(i); refreshNav();
   }
   function attachBars(){
@@ -1446,7 +1443,7 @@ render();
     });
   }
 
-  // Câu đã kiểm tra thì khoá lựa chọn cho tới khi bấm "Làm lại câu này"
+  // Câu đã kiểm tra thì khoá luôn, không đổi được đáp án (chỉ "Làm lại" cả bài mới xoá)
   var _pick = pick;
   pick = function(i, L){
     if(checked[i] && !graded) return;
