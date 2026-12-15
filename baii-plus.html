@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BA II Plus (Web) — Full</title>
+<title>Máy tính BA II Plus & bảng tra critical value</title>
 <style>
   :root{
     --body:#1b2a2f; --body2:#22353b; --screen:#a9c2a4; --screentxt:#14241a;
@@ -50,9 +50,74 @@
   .baii-hint{margin-top:11px;font-size:10px;color:#8fa6a3;text-align:center;line-height:1.6}
   .baii-hint b{color:var(--gold)}
   .baii-hint code{color:#cfe0dd;background:rgba(255,255,255,.06);padding:0 3px;border-radius:3px}
+
+  /* ---- tabs: calculator | critical-value table ---- */
+  .tool-tabs{width:360px;max-width:100%;margin:0 auto 10px;display:flex;gap:6px;background:#17262a;padding:4px;border-radius:12px}
+  .tool-tabs button{flex:1;border:none;border-radius:9px;padding:8px 6px;font:700 12.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:transparent;color:#8fa6a3;cursor:pointer}
+  .tool-tabs button.on{background:linear-gradient(180deg,#48595f,#39494f);color:#eef3f2;box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+  .hidden{display:none!important}
+  .cv-wrap{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;width:360px;max-width:100%;margin:0 auto;
+    background:linear-gradient(160deg,var(--body),var(--body2));border-radius:22px;padding:16px 14px 18px;color:#dbe7e5;
+    box-shadow:0 12px 40px var(--shadow),inset 0 1px 0 rgba(255,255,255,.05);font-size:13px}
+  .cv-wrap h3{margin:0 4px 12px;font-size:11px;letter-spacing:.5px;color:#cfe0dd;display:flex;justify-content:space-between}
+  .cv-wrap h3 b{color:var(--gold);font-size:13px;letter-spacing:1px}
+  .cv-seg{display:flex;gap:5px;margin-bottom:10px}
+  .cv-seg button{flex:1;border:none;border-radius:8px;padding:8px 0;font-weight:700;font-size:13px;cursor:pointer;
+    background:linear-gradient(180deg,#48595f,#39494f);color:#eef3f2;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .cv-seg button.on{background:linear-gradient(180deg,#f2cb3f,#d9a400);color:#2a2200}
+  .cv-row{display:flex;gap:8px;margin-bottom:9px;align-items:center}
+  .cv-row label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:700;color:#8fa6a3;letter-spacing:.3px}
+  .cv-row input,.cv-row select{width:100%;border:2px solid #14241a;border-radius:7px;background:var(--screen);color:var(--screentxt);
+    font:700 15px "SF Mono",Menlo,Consolas,monospace;padding:6px 8px;outline:none}
+  .cv-chips{display:flex;gap:4px;flex-wrap:wrap;margin:-3px 0 10px}
+  .cv-chips button{border:none;border-radius:6px;padding:4px 7px;font:700 11px "SF Mono",Menlo,Consolas,monospace;cursor:pointer;
+    background:#2c3d42;color:#cfe0dd}
+  .cv-chips button.on{background:var(--gold);color:#2a2200}
+  .cv-out{background:var(--screen);border:2px solid #14241a;border-radius:8px;padding:8px 12px;margin:4px 0 12px;color:var(--screentxt);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+  .cv-out .cv-lbl{font-size:10px;font-weight:800;letter-spacing:.4px}
+  .cv-out .cv-val{font:700 24px "SF Mono",Menlo,Consolas,monospace;text-align:right;line-height:1.15;word-break:break-word}
+  .cv-out .cv-note{font-size:10.5px;font-weight:600;margin-top:2px}
+  .cv-tbl{width:100%;border-collapse:collapse;font:600 11.5px "SF Mono",Menlo,Consolas,monospace;margin-bottom:12px}
+  .cv-tbl th,.cv-tbl td{padding:4px 3px;text-align:right;border-bottom:1px solid rgba(255,255,255,.06)}
+  .cv-tbl th{color:var(--gold);font-weight:800;font-size:10.5px}
+  .cv-tbl td:first-child,.cv-tbl th:first-child{text-align:left;color:#8fa6a3}
+  .cv-tbl tr.me td{background:rgba(233,189,31,.10)}
+  .cv-tbl td.hit{background:var(--gold)!important;color:#2a2200;border-radius:4px}
+  .cv-cap{font-size:10.5px;color:#8fa6a3;margin:0 2px 5px}
+  .cv-sep{border-top:1px solid rgba(255,255,255,.08);margin:4px 0 10px}
 </style>
 </head>
 <body>
+<div class="tool-tabs" role="tablist">
+  <button type="button" id="tabCalc" class="on" role="tab">Máy tính BA II Plus</button>
+  <button type="button" id="tabCv" role="tab">Tra bảng critical value</button>
+</div>
+<div class="cv-wrap hidden" id="cv">
+  <h3><span>BẢNG TRA THEO df</span><b>CRITICAL VALUE</b></h3>
+  <div class="cv-seg" id="cvDist">
+    <button type="button" data-d="z">z</button><button type="button" data-d="t" class="on">t</button>
+    <button type="button" data-d="chi">χ²</button><button type="button" data-d="F">F</button>
+  </div>
+  <div class="cv-row">
+    <label id="cvDf1L"><span id="cvDf1T">df</span><input id="cvDf1" type="number" min="1" step="1" value="20" inputmode="numeric"></label>
+    <label id="cvDf2L" class="hidden">df2 (mẫu số)<input id="cvDf2" type="number" min="1" step="1" value="10" inputmode="numeric"></label>
+    <label>α (mức ý nghĩa)<input id="cvA" type="number" min="0.0001" max="0.9999" step="0.005" value="0.05" inputmode="decimal"></label>
+  </div>
+  <div class="cv-chips" id="cvChips"></div>
+  <div class="cv-seg" id="cvTail">
+    <button type="button" data-t="two" class="on">Hai phía</button><button type="button" data-t="right">Phía phải</button><button type="button" data-t="left">Phía trái</button>
+  </div>
+  <div class="cv-out"><div class="cv-lbl" id="cvLbl">CRITICAL VALUE</div><div class="cv-val" id="cvVal">–</div><div class="cv-note" id="cvNote"></div></div>
+  <div class="cv-cap" id="cvCap"></div>
+  <table class="cv-tbl" id="cvTbl"></table>
+  <div class="cv-sep"></div>
+  <div class="cv-row">
+    <label>Thống kê kiểm định (tính p-value)<input id="cvStat" type="number" step="any" placeholder="vd 2.31" inputmode="decimal"></label>
+  </div>
+  <div class="cv-out"><div class="cv-lbl">P-VALUE</div><div class="cv-val" id="cvP">–</div><div class="cv-note" id="cvPNote"></div></div>
+</div>
 <div class="baii-wrap" id="baii">
   <div class="baii-brand"><span>FINANCIAL CALCULATOR</span><b>BA II PLUS</b></div>
   <div class="baii-screen">
@@ -73,7 +138,7 @@
   </div>
   <div class="baii-pad" id="pad"></div>
   <div class="baii-hint">
-    <b>CPT</b>+phím = giải · <b>2ND</b>+phím vàng mở worksheet · <b>↑↓</b> cuộn biến · <b>ENTER</b> lưu · <b>SET</b>(2ND ENTER) đổi tùy chọn
+    <b>CPT</b>+phím = giải · <b>RCL</b>+N/I/Y/PV/PMT/FV = xem giá trị · <b>2ND</b>+phím vàng mở worksheet · <b>↑↓</b> cuộn biến · <b>ENTER</b> lưu · <b>SET</b>(2ND ENTER) đổi tùy chọn · <b>→</b> xóa 1 số · <b>FORMAT</b>(2ND .) chọn số lẻ
   </div>
 </div>
 
@@ -90,7 +155,7 @@
   // ---------------- State ----------------
   var S = {
     entry:"0", entryActive:false, display:0, label:"",
-    second:false, inv:false, hyp:false, cpt:false, dec:2, bgn:false,
+    second:false, inv:false, hyp:false, cpt:false, dec:2, bgn:false, rad:false,
     // standard-calc expression (AOS)
     tokens:[], // [{n:num} | {op:'+'} | '(' ...]
     pendingUnaryChain:false,
@@ -122,6 +187,12 @@
     var v=Number(n); if(Object.is(v,-0)) v=0;
     var a=Math.abs(v);
     var s;
+    if(S.dec===9){ // floating-decimal: up to 10 significant digits, trailing zeros trimmed
+      if(a!==0 && (a>=1e10 || a<1e-9)) return v.toExponential(6).replace(/\.?0+e/,"e");
+      s=String(parseFloat(v.toPrecision(10)));
+      if(s.indexOf("e")>=0) s=v.toFixed(9).replace(/\.?0+$/,"");
+      var q=s.split("."); q[0]=q[0].replace(/\B(?=(\d{3})+(?!\d))/g,","); return q.join(".");
+    }
     if(a!==0 && (a>=1e10 || a<1e-3 && S.dec>=3)) { s=v.toExponential(S.dec); return s; }
     s=v.toFixed(S.dec);
     var p=s.split("."); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");
@@ -168,7 +239,7 @@
   }
 
   // ---------------- Standard calculator (AOS) ----------------
-  var PREC={'+':1,'-':1,'*':2,'/':2,'nCr':3,'nPr':3,'^':4};
+  var PREC={'+':1,'-':1,'*':2,'/':2,'nCr':3,'nPr':3,'^':4,'root':4};
   var RIGHT={'^':true};
   function evalTokens(tok){
     var out=[],ops=[];
@@ -197,6 +268,7 @@
       case '+':return a+b; case '-':return a-b; case '*':return a*b;
       case '/':return b===0?NaN:a/b; case '^':return Math.pow(a,b);
       case 'nCr':return nCr(a,b); case 'nPr':return nPr(a,b);
+      case 'root':return b===0?NaN:(a<0&&Math.abs(b%2)===1?-Math.pow(-a,1/b):Math.pow(a,1/b));
     } return b;
   }
   function factorial(n){ if(n<0||n!==Math.floor(n)||n>170) return NaN; var r=1; for(var k=2;k<=n;k++) r*=k; return r; }
@@ -251,11 +323,12 @@
       else if(kind==="cos") r=S.inv?Math.acosh(v):Math.cosh(v);
       else r=S.inv?Math.atanh(v):Math.tanh(v);
     } else if(S.inv){
-      if(kind==="sin") r=Math.asin(v)*180/Math.PI;
-      else if(kind==="cos") r=Math.acos(v)*180/Math.PI;
-      else r=Math.atan(v)*180/Math.PI;
+      var k=S.rad?1:180/Math.PI;
+      if(kind==="sin") r=Math.asin(v)*k;
+      else if(kind==="cos") r=Math.acos(v)*k;
+      else r=Math.atan(v)*k;
     } else {
-      var rad=v*Math.PI/180;
+      var rad=S.rad?v:v*Math.PI/180;
       if(kind==="sin") r=Math.sin(rad);
       else if(kind==="cos") r=Math.cos(rad);
       else r=Math.tan(rad);
@@ -266,6 +339,7 @@
   // ---------------- Memory / STO-RCL ----------------
   function doSto(d){ S.mem[d]=currentValue(); S.stoMode=null; }
   function doRcl(d){ show(S.mem[d]); S.stoMode=null; }
+  var TVM_KEYS={N:1,IY:1,PV:1,PMT:1,FV:1};
 
   // ---------------- TVM ----------------
   function periodRate(IY,PY,CY){ if(IY===0) return 0; return Math.pow(1+(IY/100)/CY, CY/PY)-1; }
@@ -287,18 +361,39 @@
     }
     if(which==="IY"){
       var f=function(iy){ return tvmEq({N:t.N,PV:t.PV,PMT:t.PMT,FV:t.FV}, periodRate(iy,t.PY,t.CY), S.bgn); };
-      var r=bisect(f,-99.9999,1e6); return r===null?NaN:r;
+      var r=bisect(f,-99.9999,1e6,0); return r===null?NaN:r;
     }
     return NaN;
   }
-  function bisect(f,lo,hi){
-    var steps=4000,prev=lo,pv,a=null,bb=null;
-    try{pv=f(lo);}catch(e){pv=NaN;}
-    for(var k=1;k<=steps;k++){
-      var x=lo+(hi-lo)*k/steps, v; try{v=f(x);}catch(e){v=NaN;}
-      if(isFinite(pv)&&isFinite(v)&&pv*v<=0){a=prev;bb=x;break;} prev=x;pv=v;
+  // Root finder for rates (in %). Scans a fine grid between lo and hi
+  // (0.25-pt steps near 0, coarser further out), then refines the bracket
+  // closest to `guess` by bisection, like the real calculator's guess-based search.
+  var RATE_GRID=null;
+  function rateGrid(){
+    if(RATE_GRID) return RATE_GRID;
+    var g=[-99.9999,-99.99,-99.9,-99.5];
+    for(var x=-99;x<100;x+=0.25) g.push(x);
+    for(x=100;x<1000;x+=2) g.push(x);
+    for(x=1000;x<=1e6;x*=1.02) g.push(x);
+    RATE_GRID=g; return g;
+  }
+  function bisect(f,lo,hi,guess){
+    if(guess===undefined) guess=0;
+    function ev(x){ try{ var v=f(x); return isFinite(v)?v:NaN; }catch(e){ return NaN; } }
+    var g=rateGrid(), best=null, bestD=Infinity, px=null, pv=NaN;
+    for(var k=0;k<g.length;k++){
+      var x=g[k]; if(x<lo||x>hi) continue;
+      var v=ev(x);
+      if(v===0) return x;
+      if(isFinite(v)){
+        if(px!==null && isFinite(pv) && pv*v<0){
+          var d=Math.abs((px+x)/2-guess); if(d<bestD){bestD=d;best=[px,x];}
+        }
+        px=x; pv=v;
+      }
     }
-    if(a===null) return null;
+    if(!best) return null;
+    var a=best[0], bb=best[1];
     var fa=f(a);
     for(var j=0;j<200;j++){ var m=(a+bb)/2,fm=f(m); if(!isFinite(fm))return null;
       if(Math.abs(fm)<1e-11||(bb-a)/2<1e-13) return m;
@@ -309,8 +404,8 @@
     if(S.ws) exitWs();
     S.label = which==="IY"?"I/Y":which;
     if(S.cpt){ var r=tvmSolve(which); S.tvm[which]=isFinite(r)?r:0; show(isFinite(r)?r:NaN); S.cpt=false; }
-    else if(S.entryActive){ S.tvm[which]=parseFloat(S.entry||"0"); if(which==="PY") S.tvm.CY=S.tvm.PY; show(S.tvm[which]); }
-    else show(S.tvm[which]);
+    else if(S.dispText!==null && S.dispText!==undefined && !S.entryActive) show(S.tvm[which]); // display held text (date/setting): just recall
+    else { var v=currentValue(); if(!isFinite(v)) v=0; S.tvm[which]=v; show(v); } // store what is on screen
   }
   function xPY(){ var v=currentValue()*S.tvm.PY; show(v); }
 
@@ -344,7 +439,7 @@
     var mm=Math.floor(f+1e-9);
     var rest=Math.round((f-mm)*10000);
     var dd=Math.floor(rest/100), yy=rest%100;
-    var year = yy>=80 ? 1900+yy : 2000+yy;
+    var year = yy>=50 ? 1900+yy : 2000+yy;
     return {y:year,m:mm,d:dd};
   }
   function jdn(dt){ var a=Math.floor((14-dt.m)/12),y=dt.y+4800-a,m=dt.m+12*a-3;
@@ -497,10 +592,24 @@
     R.Sy=Math.sqrt((syy-sy*sy/n)/(n-1)); R.sy=Math.sqrt((syy-sy*sy/n)/n);
     var Sxx=sxx-sx*sx/n, Syy=syy-sy*sy/n, Sxy=sxy-sx*sy/n;
     R.b=Sxy/Sxx; R.a=my-R.b*mx; R.r=Sxy/Math.sqrt(Sxx*Syy);
+    // report a,b in the model's own form (TI: EXP y=a*b^x, PWR y=a*x^b)
+    if(m==="EXP"){ R.a=Math.exp(R.a); R.b=Math.exp(R.b); }
+    else if(m==="PWR"){ R.a=Math.exp(R.a); }
     R.sumX=sx;R.sumY=sy;R.sumX2=sxx;R.sumY2=syy;R.sumXY=sxy;
     R.method=m;
     return R;
   }
+
+  function statPredictY(x){ var R=statResults(), m=S.stat.method;
+    if(m==="Ln") return R.a+R.b*Math.log(x);
+    if(m==="EXP") return R.a*Math.pow(R.b,x);
+    if(m==="PWR") return R.a*Math.pow(x,R.b);
+    return R.a+R.b*x; }
+  function statPredictX(y){ var R=statResults(), m=S.stat.method;
+    if(m==="Ln") return Math.exp((y-R.a)/R.b);
+    if(m==="EXP") return Math.log(y/R.a)/Math.log(R.b);
+    if(m==="PWR") return Math.pow(y/R.a,1/R.b);
+    return (y-R.a)/R.b; }
 
   /* ========================================================
      WORKSHEET ENGINE
@@ -537,8 +646,11 @@
     {label:"AI",  type:"auto", get:function(){var r=bondCompute("AI"); return isFinite(r)?round(r,S.dec):NaN;}}
   ];};
   // ---- Depreciation ----
-  WS.DEPR = function(){ return [
-    {label:"METH", type:"setting", get:function(){return S.dep.method;}, options:["SL","SYD","DB","DBX"], set:function(v){S.dep.method=v;}},
+  WS.DEPR = function(){ var f=[
+    {label:"METH", type:"setting", get:function(){return S.dep.method;}, options:["SL","SYD","DB","DBX"], set:function(v){S.dep.method=v;}}];
+    if(S.dep.method==="DB"||S.dep.method==="DBX") f.push(
+    {label:"DB", type:"enter", get:function(){return S.dep.DB;}, set:function(v){S.dep.DB=v>0?v:200;}});
+    return f.concat([
     {label:"LIF", type:"enter", get:function(){return S.dep.LIF;}, set:function(v){S.dep.LIF=Math.max(1,v);}},
     {label:"M01", type:"enter", get:function(){return S.dep.M01;}, set:function(v){S.dep.M01=v;}},
     {label:"CST", type:"enter", get:function(){return S.dep.CST;}, set:function(v){S.dep.CST=v;}},
@@ -547,7 +659,7 @@
     {label:"DEP", type:"auto", get:function(){depCompute();return S.dep.DEP;}},
     {label:"RBV", type:"auto", get:function(){depCompute();return S.dep.RBV;}},
     {label:"RDV", type:"auto", get:function(){depCompute();return S.dep.RDV;}}
-  ];};
+  ]);};
   // ---- Interest conversion ----
   WS.ICONV = function(){ return [
     {label:"NOM", type:"compute", get:function(){return S.iconv.NOM;}, set:function(v){S.iconv.NOM=v;}, compute:function(){S.iconv.NOM=iconvNOM(S.iconv.EFF,S.iconv.CY); return S.iconv.NOM;}},
@@ -583,6 +695,11 @@
     {label:"PFT", type:"compute", get:function(){return S.brk.PFT;}, set:function(v){S.brk.PFT=v;}, compute:function(){var p=S.brk; p.PFT=(p.P-p.VC)*p.Q-p.FC; return p.PFT;}},
     {label:"Q",   type:"compute", get:function(){return S.brk.Q;}, set:function(v){S.brk.Q=v;}, compute:function(){var p=S.brk; p.Q=(p.FC+p.PFT)/(p.P-p.VC); return p.Q;}}
   ];};
+  // ---- Format ----
+  WS.FMT = function(){ return [
+    {label:"DEC", type:"enter", get:function(){return S.dec;}, set:function(v){v=Math.round(v); S.dec=(v>=0&&v<=9)?v:S.dec;}},
+    {label:"ANGLE", type:"setting", get:function(){return S.rad?"RAD":"DEG";}, options:["DEG","RAD"], set:function(v){S.rad=(v==="RAD");}}
+  ];};
   // ---- Memory ----
   WS.MEM = function(){ var a=[]; for(var i=0;i<10;i++){ (function(i){ a.push(
     {label:"M"+i, type:"enter", get:function(){return S.mem[i];}, set:function(v){S.mem[i]=v;}}); })(i);} return a; };
@@ -613,10 +730,11 @@
       f.push({label:"a", type:"auto", get:function(){return round(statResults().a,S.dec);}});
       f.push({label:"b", type:"auto", get:function(){return round(statResults().b,S.dec);}});
       f.push({label:"r", type:"auto", get:function(){return round(statResults().r,S.dec);}});
+      // TI: enter X', go to Y' and CPT -> Y'; or enter Y', go to X' and CPT -> X'
       f.push({label:"X'", type:"compute", get:function(){return S.stat.Xp;}, set:function(v){S.stat.Xp=v;},
-        compute:function(){var R=statResults(); S.stat.Yp=R.a+R.b*S.stat.Xp; return S.stat.Yp; /*note computes Y'*/}});
+        compute:function(){ S.stat.Xp=statPredictX(S.stat.Yp); return S.stat.Xp; }});
       f.push({label:"Y'", type:"compute", get:function(){return S.stat.Yp;}, set:function(v){S.stat.Yp=v;},
-        compute:function(){var R=statResults(); S.stat.Xp=(S.stat.Yp-R.a)/R.b; return S.stat.Xp;}});
+        compute:function(){ S.stat.Yp=statPredictY(S.stat.Xp); return S.stat.Yp; }});
     }
     f.push({label:"ΣX", type:"auto", get:function(){return round(statResults().sumX,S.dec);}});
     f.push({label:"ΣX²", type:"auto", get:function(){return round(statResults().sumX2,S.dec);}});
@@ -671,10 +789,8 @@
   }
   function wsCPT(){
     var f=curField(); if(!f) return;
-    if(f.type==="compute"){ var r=f.compute(); S.dispText=null; S.display=r; S.entry=String(r); S.entryActive=false;
-      // some compute() alter a *different* field (X'/Y'); refresh label value stays
-      var v=f.get(); if(f.label==="X'"||f.label==="Y'"){ S.display=(f.label==="X'"?S.stat.Yp:S.stat.Xp);}
-    }
+    if(f.type==="compute"){ commitField(); var r=f.compute(); S.dispText=null; S.display=r; S.entry=String(r); S.entryActive=false; }
+    else if(S.ws==="AMORT"||S.ws==="PY"){ commitField(); exitWs(); S.cpt=true; } // CPT then a TVM key
   }
 
   // ---------------- CashFlow special worksheet ----------------
@@ -695,8 +811,10 @@
     if(S.ws==="CF_"){ S.cf={cf0:0,c:[],f:[]}; S.wsIdx=0; cfRefresh(); return; }
     if(S.ws==="NPV_"){ S.npvRate=0;S.npvVal=null;S.wsIdx=0; npvRefresh(); return; }
     if(S.ws==="IRR_"){ S.irrVal=null; irrRefresh(); return; }
+    if(S.ws==="STATD"){ S.stat.X=[]; S.stat.Y=[]; S.wsIdx=0; refreshField(); return; }
+    if(S.ws==="FMT"){ S.dec=2; S.rad=false; refreshField(); return; }
     if(S.ws){ // reset current worksheet's simple vars to 0
-      var fs=W()(); for(var i=0;i<fs.length;i++){ if(fs[i].set && fs[i].type!=="setting" && fs[i].type!=="date") try{fs[i].set(0);}catch(e){} }
+      var fs=W()(); for(var i=0;i<fs.length;i++){ if(fs[i].set && fs[i].type!=="setting" && fs[i].type!=="date" && !(S.ws==="DEPR"&&fs[i].label==="DB")) try{fs[i].set(0);}catch(e){} }
       refreshField(); return;
     }
     show(0,"");
@@ -710,7 +828,7 @@
     S.stat={X:[],Y:[],method:"LIN",Xp:0,Yp:0}; S.mem=[0,0,0,0,0,0,0,0,0,0];
     S.bond={SDT:"12.3190",CPN:0,RDT:"12.3190",RV:100,day:"ACT",freq:2,YLD:0,PRI:0,AI:0};
     S.date={DT1:"12.3190",DT2:"12.3190",DBD:0,day:"ACT"};
-    S.amort={P1:1,P2:1}; S.dec=2; S.tokens=[]; exitWs(); show(0,"RST");
+    S.amort={P1:1,P2:1}; S.dec=2; S.rad=false; S.tokens=[]; exitWs(); show(0,"RST");
   }
 
   // ---- NPV/IRR sub-worksheets ----
@@ -743,7 +861,7 @@
       case "yx": trig("tan"); return true;           // TAN (2nd yˣ)
       case "*": unary('fact'); return true;          // x! (2nd ×)
       // ---- row 6 (LN row) ----
-      case "ln": unary('ex'); return true;           // eˣ (2nd LN)
+      case "ln": unary(S.inv?'ln':'ex'); return true; // eˣ (2nd LN)
       case "7": enterWS("STATD"); return true;       // DATA
       case "8": enterWS("STATC"); return true;       // STAT
       case "9": enterBOND(); return true;            // BOND
@@ -762,15 +880,21 @@
       // ---- row 9 ----
       case "CE": clrWork(); return true;             // CLR WORK
       case "0": enterWS("MEM"); return true;         // MEM
-      case "DOT": S.dec=(S.dec>=9?2:(S.dec===2?4:S.dec===4?6:S.dec===6?9:2)); return true; // FORMAT
+      case "DOT": enterWS("FMT"); return true;      // FORMAT (DEC, DEG/RAD)
       case "PM": resetAll(); return true;            // RESET (2nd +/−)
       default: return false;
     }
   }
 
   function handle(code){
+    var keep = code==="INV" || code==="2ND" || (S.second && code==="INV");
+    handleKey(code);
+    if(!keep && (S.inv||S.hyp)){ S.inv=false; S.hyp=false; render(); }
+  }
+  function handleKey(code){
     // STO/RCL pending digit capture
     if(S.stoMode && /^[0-9]$/.test(code)){ var d=+code; if(S.stoMode==="STO") doSto(d); else doRcl(d); after(); return; }
+    if(S.stoMode==="RCL" && TVM_KEYS[code] && !S.second){ if(S.ws) exitWs(); S.stoMode=null; show(S.tvm[code], code==="IY"?"I/Y":code); after(); return; }
     S.stoMode=null;
 
     if(code==="2ND"){ S.second=!S.second; render(); return; }
@@ -818,6 +942,9 @@
         else equals();
         break;
       case "PM": toggleSign(); break;
+      case "RIGHT": // → : delete last typed digit
+        if(S.entryActive){ var e=S.entry.slice(0,-1); if(e===""||e==="-") e="0"; S.entry=e; S.dispText=null; }
+        break;
       case "INV": S.inv=!S.inv; break;
       case "CE":
         if(S.ws){ S.entry="0"; S.entryActive=false; refreshCurrent(); }
@@ -827,13 +954,13 @@
         if(S.ws) exitWs(); pushOp(code); break;
       case "OPEN": if(S.ws) exitWs(); pushParen("("); break;
       case "CLOSE": if(S.ws) exitWs(); pushParen(")"); break;
-      case "yx": if(S.ws) exitWs(); pushOp("^"); break;
+      case "yx": if(S.ws) exitWs(); pushOp(S.inv?"root":"^"); break;
       case "nCr": if(S.ws) exitWs(); pushOp("nCr"); break;
       case "nPr": if(S.ws) exitWs(); pushOp("nPr"); break;
       case "x2": if(S.ws) exitWs(); unary('x2'); break;
       case "sqrt": if(S.ws) exitWs(); unary('sqrt'); break;
       case "inv": if(S.ws) exitWs(); unary('inv'); break;
-      case "ln": if(S.ws) exitWs(); unary('ln'); break;
+      case "ln": if(S.ws) exitWs(); unary(S.inv?'ex':'ln'); break;
       case "ex": if(S.ws) exitWs(); unary('ex'); break;
       case "fact": if(S.ws) exitWs(); unary('fact'); break;
       case "%": percent(); break;
@@ -841,12 +968,6 @@
       case "RCL": S.stoMode="RCL"; break;
     }
     after();
-  }
-
-  function inverseRoot(){ // x√y : uses previous as y, current as x -> y^(1/x)
-    pushOp("^"); // then we need reciprocal exponent; simpler: treat as y^(1/x)
-    // implement directly:
-    S.tokens.pop(); // remove ^ pushed by pushOp? pushOp already pushed number+^. adjust:
   }
 
   function routeDigit(d){
@@ -871,27 +992,13 @@
   }
   function after(){ render(); }
 
-  // ---------- Fix x√y properly ----------
-  handle._patchRoot=true;
-  // Replace inverseRoot with correct implementation using tokens:
-  inverseRoot=function(){
-    // current display = index x ; previous entered = y. Compute y^(1/x).
-    // We take current value as x, pop last number as y via tokens if present else use display.
-    var x=currentValue();
-    // Look back: if tokens end with number, that's y
-    var y;
-    if(S.tokens.length && typeof S.tokens[S.tokens.length-1]==="number"){ y=S.tokens.pop(); if(S.tokens.length&&typeof S.tokens[S.tokens.length-1]==="string")S.tokens.pop(); }
-    else y=x, x=x; // fallback
-    show(Math.pow(y,1/x));
-  };
-
   // ============================================================
   //  BUILD KEYPAD
   // ============================================================
   // [mainLabel, code, class, secondaryLabel]
   // Physical TI BA II Plus (Professional) layout — matches the hardware key order.
   var ROWS=[
-    [["CPT","CPT","small","QUIT"],["ENTER","ENTER","small","SET"],["↑","UP","","DEL"],["↓","DN","","INS"],["≡","MENU","",""]],
+    [["CPT","CPT","small","QUIT"],["ENTER","ENTER","small","SET"],["↑","UP","","DEL"],["↓","DN","","INS"],["ON|OFF","OFF","small",""]],
     [["2ND","2ND","second",""],["CF","CF","",""],["NPV","NPV","",""],["IRR","IRR","",""],["→","RIGHT","",""]],
     [["N","N","lite","xP/Y"],["I/Y","IY","lite","P/Y"],["PV","PV","lite","AMORT"],["PMT","PMT","lite","BGN"],["FV","FV","lite","CLR TVM"]],
     [["%","%","","K"],["√x","sqrt","",""],["x²","x2","",""],["1/x","inv","",""],["÷","/","","RAND"]],
@@ -916,12 +1023,14 @@
 
   // Keyboard
   window.addEventListener("keydown",function(e){
-    var t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")) return;
+    var t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT")) return;
+    if(window.__cvActive) return;
     if(/^[0-9]$/.test(e.key)){ handle(e.key); e.preventDefault(); return; }
     var m={".":".","+":"+","-":"-","*":"*","/":"/","(":"OPEN",")":"CLOSE","^":"yx","%":"%"};
     if(e.key==="Enter"||e.key==="="){ handle("="); e.preventDefault(); return; }
     if(e.key in m){ handle(m[e.key]); e.preventDefault(); return; }
-    if(e.key==="Backspace"){ handle("CE"); e.preventDefault(); }
+    if(e.key==="Backspace"){ handle("RIGHT"); e.preventDefault(); }
+    if(e.key==="Delete"||e.key==="Escape"){ handle("CE"); e.preventDefault(); }
     if(e.key==="ArrowUp"){ handle("UP"); e.preventDefault(); }
     if(e.key==="ArrowDown"){ handle("DN"); e.preventDefault(); }
   });
@@ -929,6 +1038,131 @@
   render();
   // expose for tests
   window.__baii={handle:handle,S:S,npv:npv,irr:irr,tvmSolve:tvmSolve,bondCompute:bondCompute,depSchedule:depSchedule,statResults:statResults,amortRange:amortRange};
+})();
+</script>
+<script>
+"use strict";
+/* ============================================================
+   Critical-value lookup by df: z, Student t, chi-square, F.
+   Exact CDFs (regularized incomplete gamma / beta), inverted by bisection.
+   ============================================================ */
+(function(){
+  function gammaln(x){ var c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+    var y=x,t=x+5.5; t-=(x+0.5)*Math.log(t); var s=1.000000000190015; for(var j=0;j<6;j++) s+=c[j]/++y; return -t+Math.log(2.5066282746310005*s/x); }
+  function gammaP(a,x){ // regularized lower incomplete gamma
+    if(x<=0) return 0;
+    var gl=gammaln(a);
+    if(x<a+1){ var ap=a,sum=1/a,del=sum; for(var n=0;n<1000;n++){ ap++; del*=x/ap; sum+=del; if(Math.abs(del)<Math.abs(sum)*1e-15) break; }
+      return sum*Math.exp(-x+a*Math.log(x)-gl); }
+    var b=x+1-a,c=1/1e-300,d=1/b,h=d;
+    for(var i=1;i<1000;i++){ var an=-i*(i-a); b+=2; d=an*d+b; if(Math.abs(d)<1e-300)d=1e-300; c=b+an/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d; var dl=d*c; h*=dl; if(Math.abs(dl-1)<1e-15) break; }
+    return 1-Math.exp(-x+a*Math.log(x)-gl)*h;
+  }
+  function betacf(a,b,x){ var qab=a+b,qap=a+1,qam=a-1,c=1,d=1-qab*x/qap; if(Math.abs(d)<1e-300)d=1e-300; d=1/d; var h=d;
+    for(var m=1;m<=1000;m++){ var m2=2*m, aa=m*(b-m)*x/((qam+m2)*(a+m2));
+      d=1+aa*d; if(Math.abs(d)<1e-300)d=1e-300; c=1+aa/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d; h*=d*c;
+      aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2)); d=1+aa*d; if(Math.abs(d)<1e-300)d=1e-300; c=1+aa/c; if(Math.abs(c)<1e-300)c=1e-300; d=1/d;
+      var del=d*c; h*=del; if(Math.abs(del-1)<1e-15) break; }
+    return h; }
+  function ibeta(x,a,b){ if(x<=0) return 0; if(x>=1) return 1;
+    var bt=Math.exp(gammaln(a+b)-gammaln(a)-gammaln(b)+a*Math.log(x)+b*Math.log(1-x));
+    return (x<(a+1)/(a+b+2)) ? bt*betacf(a,b,x)/a : 1-bt*betacf(b,a,1-x)/b; }
+  // survival functions P(X > x)
+  function sfZ(x){ var p=0.5*gammaP(0.5,x*x/2); return x>=0?0.5-p:0.5+p; }
+  function sfT(x,df){ var tail=0.5*ibeta(df/(df+x*x),df/2,0.5); return x>=0?tail:1-tail; }
+  function sfChi(x,df){ return x<=0?1:1-gammaP(df/2,x/2); }
+  function sfF(x,d1,d2){ return x<=0?1:1-ibeta(d1*x/(d1*x+d2),d1/2,d2/2); }
+  function sf(d,x,a,b){ return d==="z"?sfZ(x):d==="t"?sfT(x,a):d==="chi"?sfChi(x,a):sfF(x,a,b); }
+  // x such that P(X > x) = p
+  function inv(d,p,a,b){
+    var pos=(d==="chi"||d==="F"), lo=pos?0:-1, hi=1;
+    while(sf(d,hi,a,b)>p && hi<1e12) hi*=2;
+    if(!pos) while(sf(d,lo,a,b)<p && lo>-1e12) lo*=2;
+    for(var i=0;i<300;i++){ var m=(lo+hi)/2; if(sf(d,m,a,b)>p) lo=m; else hi=m; }
+    return (lo+hi)/2; }
+
+  var st={d:"t",tail:"two"};
+  var $=function(id){return document.getElementById(id);};
+  var ALPHAS=[0.10,0.05,0.025,0.01,0.005,0.001];
+  function f4(v){ return isFinite(v)?v.toFixed(4):"–"; }
+  function f3(v){ return isFinite(v)?v.toFixed(3):"–"; }
+  function num(id,def){ var v=parseFloat($(id).value); return isFinite(v)?v:def; }
+  function dfs(){ var a=Math.max(1,Math.round(num("cvDf1",1))), b=Math.max(1,Math.round(num("cvDf2",1))); return [a,b]; }
+  // critical values for a tail type
+  function crit(d,alpha,tail,a,b){
+    if(tail==="right") return {hi:inv(d,alpha,a,b)};
+    if(tail==="left") return {lo:inv(d,1-alpha,a,b)};
+    return {lo:inv(d,1-alpha/2,a,b), hi:inv(d,alpha/2,a,b)};
+  }
+  function distName(d,a,b){ return d==="z"?"z":d==="t"?"t(df="+a+")":d==="chi"?"χ²(df="+a+")":"F("+a+", "+b+")"; }
+  function update(){
+    var d=st.d, ab=dfs(), a=ab[0], b=ab[1], alpha=num("cvA",0.05);
+    $("cvDf1L").classList.toggle("hidden",d==="z");
+    $("cvDf2L").classList.toggle("hidden",d!=="F");
+    $("cvDf1T").textContent = d==="F"?"df1 (tử số)":"df";
+    Array.prototype.forEach.call($("cvChips").children,function(c){ c.classList.toggle("on",+c.dataset.a===alpha); });
+    if(!(alpha>0&&alpha<1)){ $("cvVal").textContent="α phải trong (0, 1)"; $("cvNote").textContent=""; return; }
+    var c=crit(d,alpha,st.tail,a,b), sym=(d==="z"||d==="t");
+    var txt, note;
+    if(st.tail==="two"){
+      txt = sym ? "± "+f4(c.hi) : f4(c.lo)+"  |  "+f4(c.hi);
+      note = sym ? "Bác bỏ H₀ nếu |thống kê| > "+f4(c.hi)+" (α/2 = "+(alpha/2)+" mỗi phía)"
+                 : "Bác bỏ H₀ nếu thống kê < "+f4(c.lo)+" hoặc > "+f4(c.hi);
+    } else if(st.tail==="right"){ txt=f4(c.hi); note="Bác bỏ H₀ nếu thống kê > "+f4(c.hi); }
+    else { txt=f4(c.lo); note="Bác bỏ H₀ nếu thống kê < "+f4(c.lo); }
+    $("cvLbl").textContent="CRITICAL VALUE · "+distName(d,a,b);
+    $("cvVal").textContent=txt; $("cvNote").textContent=note;
+    table(d,a,b,alpha);
+    pval(d,a,b);
+  }
+  // the classic printed table: rows = df around the chosen one, columns = upper-tail area
+  function table(d,a,b,alpha){
+    var tail=st.tail, cols=ALPHAS.slice();
+    var colA = tail==="two" ? alpha/2 : alpha; // area looked up in an upper-tail table
+    if(cols.indexOf(colA)<0){ cols.push(colA); cols.sort(function(x,y){return y-x;}); }
+    var rows=[];
+    if(d==="z") rows=[{k:"z",a:a}];
+    else { var key=a; for(var r=Math.max(1,key-2); r<=key+2; r++) rows.push({k:r,a:r}); if(d==="t") rows.push({k:"∞",z:true}); }
+    var lower = (tail==="left") && (d==="z"||d==="t");
+    var h="<tr><th>"+(d==="F"?"df1\\α":"df\\α")+"</th>";
+    cols.forEach(function(c){ h+="<th>"+c+"</th>"; }); h+="</tr>";
+    rows.forEach(function(r){
+      var me=(d==="z")||(r.k===a);
+      h+="<tr"+(me?" class='me'":"")+"><td>"+r.k+"</td>";
+      cols.forEach(function(c){
+        var v = r.z ? inv("z",c) : inv(d,c,r.a,b);
+        if(tail==="left") v = r.z ? -inv("z",c) : inv(d,1-c,r.a,b);
+        h+="<td"+(me&&c===colA?" class='hit'":"")+">"+f3(v)+"</td>"; });
+      h+="</tr>"; });
+    $("cvTbl").innerHTML=h;
+    var what = tail==="left" ? "diện tích đuôi TRÁI = α" : "diện tích đuôi PHẢI = "+(tail==="two"?"α/2":"α");
+    $("cvCap").textContent = "Bảng tra "+(d==="F"?"F với df2 = "+b+", ":"")+"cột = "+what+(d==="t"?"; hàng ∞ = z":"")+". Ô vàng là giá trị đang chọn.";
+  }
+  function pval(d,a,b){
+    var raw=$("cvStat").value, x=parseFloat(raw);
+    if(raw===""||!isFinite(x)){ $("cvP").textContent="–"; $("cvPNote").textContent="Nhập thống kê để xem p-value theo kiểu kiểm định đang chọn."; return; }
+    var r=sf(d,x,a,b), p;
+    if(st.tail==="right") p=r; else if(st.tail==="left") p=1-r;
+    else p = (d==="z"||d==="t") ? 2*Math.min(r,1-r) : Math.min(1,2*Math.min(r,1-r));
+    $("cvP").textContent=p<1e-4?p.toExponential(3):p.toFixed(4);
+    var alpha=num("cvA",0.05);
+    $("cvPNote").textContent = p<alpha ? "p < α = "+alpha+" → bác bỏ H₀" : "p ≥ α = "+alpha+" → chưa bác bỏ H₀";
+  }
+  ALPHAS.forEach(function(a){ var bt=document.createElement("button"); bt.type="button"; bt.textContent=a; bt.dataset.a=a;
+    bt.onclick=function(){ $("cvA").value=a; update(); }; $("cvChips").appendChild(bt); });
+  function seg(id,attr,key){ Array.prototype.forEach.call($(id).children,function(bt){ bt.onclick=function(){
+    Array.prototype.forEach.call($(id).children,function(x){x.classList.remove("on");}); bt.classList.add("on"); st[key]=bt.dataset[attr]; update(); }; }); }
+  seg("cvDist","d","d"); seg("cvTail","t","tail");
+  ["cvDf1","cvDf2","cvA","cvStat"].forEach(function(id){ $(id).addEventListener("input",update); });
+
+  // tabs
+  function showTab(cv){ $("cv").classList.toggle("hidden",!cv); $("baii").classList.toggle("hidden",cv);
+    $("tabCv").classList.toggle("on",cv); $("tabCalc").classList.toggle("on",!cv); window.__cvActive=cv;
+    try{ history.replaceState(null,"",cv?"#bang":location.pathname+location.search); }catch(e){} }
+  $("tabCalc").onclick=function(){showTab(false);}; $("tabCv").onclick=function(){showTab(true);};
+  update();
+  if(location.hash==="#bang") showTab(true);
+  window.__cv={inv:inv,sf:sf,crit:crit};
 })();
 </script>
 </body>
