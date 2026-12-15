@@ -73,7 +73,7 @@
   </div>
   <div class="baii-pad" id="pad"></div>
   <div class="baii-hint">
-    <b>CPT</b>+phím = giải · <b>2ND</b>+phím vàng mở worksheet · <b>↑↓</b> cuộn biến · <b>ENTER</b> lưu · <b>SET</b>(2ND ENTER) đổi tùy chọn
+    <b>CPT</b>+phím = giải · <b>RCL</b>+N/I/Y/PV/PMT/FV = xem giá trị · <b>2ND</b>+phím vàng mở worksheet · <b>↑↓</b> cuộn biến · <b>ENTER</b> lưu · <b>SET</b>(2ND ENTER) đổi tùy chọn · <b>→</b> xóa 1 số · <b>FORMAT</b>(2ND .) chọn số lẻ
   </div>
 </div>
 
@@ -90,7 +90,7 @@
   // ---------------- State ----------------
   var S = {
     entry:"0", entryActive:false, display:0, label:"",
-    second:false, inv:false, hyp:false, cpt:false, dec:2, bgn:false,
+    second:false, inv:false, hyp:false, cpt:false, dec:2, bgn:false, rad:false,
     // standard-calc expression (AOS)
     tokens:[], // [{n:num} | {op:'+'} | '(' ...]
     pendingUnaryChain:false,
@@ -122,6 +122,12 @@
     var v=Number(n); if(Object.is(v,-0)) v=0;
     var a=Math.abs(v);
     var s;
+    if(S.dec===9){ // floating-decimal: up to 10 significant digits, trailing zeros trimmed
+      if(a!==0 && (a>=1e10 || a<1e-9)) return v.toExponential(6).replace(/\.?0+e/,"e");
+      s=String(parseFloat(v.toPrecision(10)));
+      if(s.indexOf("e")>=0) s=v.toFixed(9).replace(/\.?0+$/,"");
+      var q=s.split("."); q[0]=q[0].replace(/\B(?=(\d{3})+(?!\d))/g,","); return q.join(".");
+    }
     if(a!==0 && (a>=1e10 || a<1e-3 && S.dec>=3)) { s=v.toExponential(S.dec); return s; }
     s=v.toFixed(S.dec);
     var p=s.split("."); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");
@@ -168,7 +174,7 @@
   }
 
   // ---------------- Standard calculator (AOS) ----------------
-  var PREC={'+':1,'-':1,'*':2,'/':2,'nCr':3,'nPr':3,'^':4};
+  var PREC={'+':1,'-':1,'*':2,'/':2,'nCr':3,'nPr':3,'^':4,'root':4};
   var RIGHT={'^':true};
   function evalTokens(tok){
     var out=[],ops=[];
@@ -197,6 +203,7 @@
       case '+':return a+b; case '-':return a-b; case '*':return a*b;
       case '/':return b===0?NaN:a/b; case '^':return Math.pow(a,b);
       case 'nCr':return nCr(a,b); case 'nPr':return nPr(a,b);
+      case 'root':return b===0?NaN:(a<0&&Math.abs(b%2)===1?-Math.pow(-a,1/b):Math.pow(a,1/b));
     } return b;
   }
   function factorial(n){ if(n<0||n!==Math.floor(n)||n>170) return NaN; var r=1; for(var k=2;k<=n;k++) r*=k; return r; }
@@ -251,11 +258,12 @@
       else if(kind==="cos") r=S.inv?Math.acosh(v):Math.cosh(v);
       else r=S.inv?Math.atanh(v):Math.tanh(v);
     } else if(S.inv){
-      if(kind==="sin") r=Math.asin(v)*180/Math.PI;
-      else if(kind==="cos") r=Math.acos(v)*180/Math.PI;
-      else r=Math.atan(v)*180/Math.PI;
+      var k=S.rad?1:180/Math.PI;
+      if(kind==="sin") r=Math.asin(v)*k;
+      else if(kind==="cos") r=Math.acos(v)*k;
+      else r=Math.atan(v)*k;
     } else {
-      var rad=v*Math.PI/180;
+      var rad=S.rad?v:v*Math.PI/180;
       if(kind==="sin") r=Math.sin(rad);
       else if(kind==="cos") r=Math.cos(rad);
       else r=Math.tan(rad);
@@ -266,6 +274,7 @@
   // ---------------- Memory / STO-RCL ----------------
   function doSto(d){ S.mem[d]=currentValue(); S.stoMode=null; }
   function doRcl(d){ show(S.mem[d]); S.stoMode=null; }
+  var TVM_KEYS={N:1,IY:1,PV:1,PMT:1,FV:1};
 
   // ---------------- TVM ----------------
   function periodRate(IY,PY,CY){ if(IY===0) return 0; return Math.pow(1+(IY/100)/CY, CY/PY)-1; }
@@ -287,18 +296,39 @@
     }
     if(which==="IY"){
       var f=function(iy){ return tvmEq({N:t.N,PV:t.PV,PMT:t.PMT,FV:t.FV}, periodRate(iy,t.PY,t.CY), S.bgn); };
-      var r=bisect(f,-99.9999,1e6); return r===null?NaN:r;
+      var r=bisect(f,-99.9999,1e6,0); return r===null?NaN:r;
     }
     return NaN;
   }
-  function bisect(f,lo,hi){
-    var steps=4000,prev=lo,pv,a=null,bb=null;
-    try{pv=f(lo);}catch(e){pv=NaN;}
-    for(var k=1;k<=steps;k++){
-      var x=lo+(hi-lo)*k/steps, v; try{v=f(x);}catch(e){v=NaN;}
-      if(isFinite(pv)&&isFinite(v)&&pv*v<=0){a=prev;bb=x;break;} prev=x;pv=v;
+  // Root finder for rates (in %). Scans a fine grid between lo and hi
+  // (0.25-pt steps near 0, coarser further out), then refines the bracket
+  // closest to `guess` by bisection, like the real calculator's guess-based search.
+  var RATE_GRID=null;
+  function rateGrid(){
+    if(RATE_GRID) return RATE_GRID;
+    var g=[-99.9999,-99.99,-99.9,-99.5];
+    for(var x=-99;x<100;x+=0.25) g.push(x);
+    for(x=100;x<1000;x+=2) g.push(x);
+    for(x=1000;x<=1e6;x*=1.02) g.push(x);
+    RATE_GRID=g; return g;
+  }
+  function bisect(f,lo,hi,guess){
+    if(guess===undefined) guess=0;
+    function ev(x){ try{ var v=f(x); return isFinite(v)?v:NaN; }catch(e){ return NaN; } }
+    var g=rateGrid(), best=null, bestD=Infinity, px=null, pv=NaN;
+    for(var k=0;k<g.length;k++){
+      var x=g[k]; if(x<lo||x>hi) continue;
+      var v=ev(x);
+      if(v===0) return x;
+      if(isFinite(v)){
+        if(px!==null && isFinite(pv) && pv*v<0){
+          var d=Math.abs((px+x)/2-guess); if(d<bestD){bestD=d;best=[px,x];}
+        }
+        px=x; pv=v;
+      }
     }
-    if(a===null) return null;
+    if(!best) return null;
+    var a=best[0], bb=best[1];
     var fa=f(a);
     for(var j=0;j<200;j++){ var m=(a+bb)/2,fm=f(m); if(!isFinite(fm))return null;
       if(Math.abs(fm)<1e-11||(bb-a)/2<1e-13) return m;
@@ -309,8 +339,8 @@
     if(S.ws) exitWs();
     S.label = which==="IY"?"I/Y":which;
     if(S.cpt){ var r=tvmSolve(which); S.tvm[which]=isFinite(r)?r:0; show(isFinite(r)?r:NaN); S.cpt=false; }
-    else if(S.entryActive){ S.tvm[which]=parseFloat(S.entry||"0"); if(which==="PY") S.tvm.CY=S.tvm.PY; show(S.tvm[which]); }
-    else show(S.tvm[which]);
+    else if(S.dispText!==null && S.dispText!==undefined && !S.entryActive) show(S.tvm[which]); // display held text (date/setting): just recall
+    else { var v=currentValue(); if(!isFinite(v)) v=0; S.tvm[which]=v; show(v); } // store what is on screen
   }
   function xPY(){ var v=currentValue()*S.tvm.PY; show(v); }
 
@@ -344,7 +374,7 @@
     var mm=Math.floor(f+1e-9);
     var rest=Math.round((f-mm)*10000);
     var dd=Math.floor(rest/100), yy=rest%100;
-    var year = yy>=80 ? 1900+yy : 2000+yy;
+    var year = yy>=50 ? 1900+yy : 2000+yy;
     return {y:year,m:mm,d:dd};
   }
   function jdn(dt){ var a=Math.floor((14-dt.m)/12),y=dt.y+4800-a,m=dt.m+12*a-3;
@@ -497,10 +527,24 @@
     R.Sy=Math.sqrt((syy-sy*sy/n)/(n-1)); R.sy=Math.sqrt((syy-sy*sy/n)/n);
     var Sxx=sxx-sx*sx/n, Syy=syy-sy*sy/n, Sxy=sxy-sx*sy/n;
     R.b=Sxy/Sxx; R.a=my-R.b*mx; R.r=Sxy/Math.sqrt(Sxx*Syy);
+    // report a,b in the model's own form (TI: EXP y=a*b^x, PWR y=a*x^b)
+    if(m==="EXP"){ R.a=Math.exp(R.a); R.b=Math.exp(R.b); }
+    else if(m==="PWR"){ R.a=Math.exp(R.a); }
     R.sumX=sx;R.sumY=sy;R.sumX2=sxx;R.sumY2=syy;R.sumXY=sxy;
     R.method=m;
     return R;
   }
+
+  function statPredictY(x){ var R=statResults(), m=S.stat.method;
+    if(m==="Ln") return R.a+R.b*Math.log(x);
+    if(m==="EXP") return R.a*Math.pow(R.b,x);
+    if(m==="PWR") return R.a*Math.pow(x,R.b);
+    return R.a+R.b*x; }
+  function statPredictX(y){ var R=statResults(), m=S.stat.method;
+    if(m==="Ln") return Math.exp((y-R.a)/R.b);
+    if(m==="EXP") return Math.log(y/R.a)/Math.log(R.b);
+    if(m==="PWR") return Math.pow(y/R.a,1/R.b);
+    return (y-R.a)/R.b; }
 
   /* ========================================================
      WORKSHEET ENGINE
@@ -537,8 +581,11 @@
     {label:"AI",  type:"auto", get:function(){var r=bondCompute("AI"); return isFinite(r)?round(r,S.dec):NaN;}}
   ];};
   // ---- Depreciation ----
-  WS.DEPR = function(){ return [
-    {label:"METH", type:"setting", get:function(){return S.dep.method;}, options:["SL","SYD","DB","DBX"], set:function(v){S.dep.method=v;}},
+  WS.DEPR = function(){ var f=[
+    {label:"METH", type:"setting", get:function(){return S.dep.method;}, options:["SL","SYD","DB","DBX"], set:function(v){S.dep.method=v;}}];
+    if(S.dep.method==="DB"||S.dep.method==="DBX") f.push(
+    {label:"DB", type:"enter", get:function(){return S.dep.DB;}, set:function(v){S.dep.DB=v>0?v:200;}});
+    return f.concat([
     {label:"LIF", type:"enter", get:function(){return S.dep.LIF;}, set:function(v){S.dep.LIF=Math.max(1,v);}},
     {label:"M01", type:"enter", get:function(){return S.dep.M01;}, set:function(v){S.dep.M01=v;}},
     {label:"CST", type:"enter", get:function(){return S.dep.CST;}, set:function(v){S.dep.CST=v;}},
@@ -547,7 +594,7 @@
     {label:"DEP", type:"auto", get:function(){depCompute();return S.dep.DEP;}},
     {label:"RBV", type:"auto", get:function(){depCompute();return S.dep.RBV;}},
     {label:"RDV", type:"auto", get:function(){depCompute();return S.dep.RDV;}}
-  ];};
+  ]);};
   // ---- Interest conversion ----
   WS.ICONV = function(){ return [
     {label:"NOM", type:"compute", get:function(){return S.iconv.NOM;}, set:function(v){S.iconv.NOM=v;}, compute:function(){S.iconv.NOM=iconvNOM(S.iconv.EFF,S.iconv.CY); return S.iconv.NOM;}},
@@ -583,6 +630,11 @@
     {label:"PFT", type:"compute", get:function(){return S.brk.PFT;}, set:function(v){S.brk.PFT=v;}, compute:function(){var p=S.brk; p.PFT=(p.P-p.VC)*p.Q-p.FC; return p.PFT;}},
     {label:"Q",   type:"compute", get:function(){return S.brk.Q;}, set:function(v){S.brk.Q=v;}, compute:function(){var p=S.brk; p.Q=(p.FC+p.PFT)/(p.P-p.VC); return p.Q;}}
   ];};
+  // ---- Format ----
+  WS.FMT = function(){ return [
+    {label:"DEC", type:"enter", get:function(){return S.dec;}, set:function(v){v=Math.round(v); S.dec=(v>=0&&v<=9)?v:S.dec;}},
+    {label:"ANGLE", type:"setting", get:function(){return S.rad?"RAD":"DEG";}, options:["DEG","RAD"], set:function(v){S.rad=(v==="RAD");}}
+  ];};
   // ---- Memory ----
   WS.MEM = function(){ var a=[]; for(var i=0;i<10;i++){ (function(i){ a.push(
     {label:"M"+i, type:"enter", get:function(){return S.mem[i];}, set:function(v){S.mem[i]=v;}}); })(i);} return a; };
@@ -613,10 +665,11 @@
       f.push({label:"a", type:"auto", get:function(){return round(statResults().a,S.dec);}});
       f.push({label:"b", type:"auto", get:function(){return round(statResults().b,S.dec);}});
       f.push({label:"r", type:"auto", get:function(){return round(statResults().r,S.dec);}});
+      // TI: enter X', go to Y' and CPT -> Y'; or enter Y', go to X' and CPT -> X'
       f.push({label:"X'", type:"compute", get:function(){return S.stat.Xp;}, set:function(v){S.stat.Xp=v;},
-        compute:function(){var R=statResults(); S.stat.Yp=R.a+R.b*S.stat.Xp; return S.stat.Yp; /*note computes Y'*/}});
+        compute:function(){ S.stat.Xp=statPredictX(S.stat.Yp); return S.stat.Xp; }});
       f.push({label:"Y'", type:"compute", get:function(){return S.stat.Yp;}, set:function(v){S.stat.Yp=v;},
-        compute:function(){var R=statResults(); S.stat.Xp=(S.stat.Yp-R.a)/R.b; return S.stat.Xp;}});
+        compute:function(){ S.stat.Yp=statPredictY(S.stat.Xp); return S.stat.Yp; }});
     }
     f.push({label:"ΣX", type:"auto", get:function(){return round(statResults().sumX,S.dec);}});
     f.push({label:"ΣX²", type:"auto", get:function(){return round(statResults().sumX2,S.dec);}});
@@ -671,10 +724,8 @@
   }
   function wsCPT(){
     var f=curField(); if(!f) return;
-    if(f.type==="compute"){ var r=f.compute(); S.dispText=null; S.display=r; S.entry=String(r); S.entryActive=false;
-      // some compute() alter a *different* field (X'/Y'); refresh label value stays
-      var v=f.get(); if(f.label==="X'"||f.label==="Y'"){ S.display=(f.label==="X'"?S.stat.Yp:S.stat.Xp);}
-    }
+    if(f.type==="compute"){ commitField(); var r=f.compute(); S.dispText=null; S.display=r; S.entry=String(r); S.entryActive=false; }
+    else if(S.ws==="AMORT"||S.ws==="PY"){ commitField(); exitWs(); S.cpt=true; } // CPT then a TVM key
   }
 
   // ---------------- CashFlow special worksheet ----------------
@@ -695,8 +746,10 @@
     if(S.ws==="CF_"){ S.cf={cf0:0,c:[],f:[]}; S.wsIdx=0; cfRefresh(); return; }
     if(S.ws==="NPV_"){ S.npvRate=0;S.npvVal=null;S.wsIdx=0; npvRefresh(); return; }
     if(S.ws==="IRR_"){ S.irrVal=null; irrRefresh(); return; }
+    if(S.ws==="STATD"){ S.stat.X=[]; S.stat.Y=[]; S.wsIdx=0; refreshField(); return; }
+    if(S.ws==="FMT"){ S.dec=2; S.rad=false; refreshField(); return; }
     if(S.ws){ // reset current worksheet's simple vars to 0
-      var fs=W()(); for(var i=0;i<fs.length;i++){ if(fs[i].set && fs[i].type!=="setting" && fs[i].type!=="date") try{fs[i].set(0);}catch(e){} }
+      var fs=W()(); for(var i=0;i<fs.length;i++){ if(fs[i].set && fs[i].type!=="setting" && fs[i].type!=="date" && !(S.ws==="DEPR"&&fs[i].label==="DB")) try{fs[i].set(0);}catch(e){} }
       refreshField(); return;
     }
     show(0,"");
@@ -710,7 +763,7 @@
     S.stat={X:[],Y:[],method:"LIN",Xp:0,Yp:0}; S.mem=[0,0,0,0,0,0,0,0,0,0];
     S.bond={SDT:"12.3190",CPN:0,RDT:"12.3190",RV:100,day:"ACT",freq:2,YLD:0,PRI:0,AI:0};
     S.date={DT1:"12.3190",DT2:"12.3190",DBD:0,day:"ACT"};
-    S.amort={P1:1,P2:1}; S.dec=2; S.tokens=[]; exitWs(); show(0,"RST");
+    S.amort={P1:1,P2:1}; S.dec=2; S.rad=false; S.tokens=[]; exitWs(); show(0,"RST");
   }
 
   // ---- NPV/IRR sub-worksheets ----
@@ -743,7 +796,7 @@
       case "yx": trig("tan"); return true;           // TAN (2nd yˣ)
       case "*": unary('fact'); return true;          // x! (2nd ×)
       // ---- row 6 (LN row) ----
-      case "ln": unary('ex'); return true;           // eˣ (2nd LN)
+      case "ln": unary(S.inv?'ln':'ex'); return true; // eˣ (2nd LN)
       case "7": enterWS("STATD"); return true;       // DATA
       case "8": enterWS("STATC"); return true;       // STAT
       case "9": enterBOND(); return true;            // BOND
@@ -762,15 +815,21 @@
       // ---- row 9 ----
       case "CE": clrWork(); return true;             // CLR WORK
       case "0": enterWS("MEM"); return true;         // MEM
-      case "DOT": S.dec=(S.dec>=9?2:(S.dec===2?4:S.dec===4?6:S.dec===6?9:2)); return true; // FORMAT
+      case "DOT": enterWS("FMT"); return true;      // FORMAT (DEC, DEG/RAD)
       case "PM": resetAll(); return true;            // RESET (2nd +/−)
       default: return false;
     }
   }
 
   function handle(code){
+    var keep = code==="INV" || code==="2ND" || (S.second && code==="INV");
+    handleKey(code);
+    if(!keep && (S.inv||S.hyp)){ S.inv=false; S.hyp=false; render(); }
+  }
+  function handleKey(code){
     // STO/RCL pending digit capture
     if(S.stoMode && /^[0-9]$/.test(code)){ var d=+code; if(S.stoMode==="STO") doSto(d); else doRcl(d); after(); return; }
+    if(S.stoMode==="RCL" && TVM_KEYS[code] && !S.second){ if(S.ws) exitWs(); S.stoMode=null; show(S.tvm[code], code==="IY"?"I/Y":code); after(); return; }
     S.stoMode=null;
 
     if(code==="2ND"){ S.second=!S.second; render(); return; }
@@ -818,6 +877,9 @@
         else equals();
         break;
       case "PM": toggleSign(); break;
+      case "RIGHT": // → : delete last typed digit
+        if(S.entryActive){ var e=S.entry.slice(0,-1); if(e===""||e==="-") e="0"; S.entry=e; S.dispText=null; }
+        break;
       case "INV": S.inv=!S.inv; break;
       case "CE":
         if(S.ws){ S.entry="0"; S.entryActive=false; refreshCurrent(); }
@@ -827,13 +889,13 @@
         if(S.ws) exitWs(); pushOp(code); break;
       case "OPEN": if(S.ws) exitWs(); pushParen("("); break;
       case "CLOSE": if(S.ws) exitWs(); pushParen(")"); break;
-      case "yx": if(S.ws) exitWs(); pushOp("^"); break;
+      case "yx": if(S.ws) exitWs(); pushOp(S.inv?"root":"^"); break;
       case "nCr": if(S.ws) exitWs(); pushOp("nCr"); break;
       case "nPr": if(S.ws) exitWs(); pushOp("nPr"); break;
       case "x2": if(S.ws) exitWs(); unary('x2'); break;
       case "sqrt": if(S.ws) exitWs(); unary('sqrt'); break;
       case "inv": if(S.ws) exitWs(); unary('inv'); break;
-      case "ln": if(S.ws) exitWs(); unary('ln'); break;
+      case "ln": if(S.ws) exitWs(); unary(S.inv?'ex':'ln'); break;
       case "ex": if(S.ws) exitWs(); unary('ex'); break;
       case "fact": if(S.ws) exitWs(); unary('fact'); break;
       case "%": percent(); break;
@@ -841,12 +903,6 @@
       case "RCL": S.stoMode="RCL"; break;
     }
     after();
-  }
-
-  function inverseRoot(){ // x√y : uses previous as y, current as x -> y^(1/x)
-    pushOp("^"); // then we need reciprocal exponent; simpler: treat as y^(1/x)
-    // implement directly:
-    S.tokens.pop(); // remove ^ pushed by pushOp? pushOp already pushed number+^. adjust:
   }
 
   function routeDigit(d){
@@ -871,27 +927,13 @@
   }
   function after(){ render(); }
 
-  // ---------- Fix x√y properly ----------
-  handle._patchRoot=true;
-  // Replace inverseRoot with correct implementation using tokens:
-  inverseRoot=function(){
-    // current display = index x ; previous entered = y. Compute y^(1/x).
-    // We take current value as x, pop last number as y via tokens if present else use display.
-    var x=currentValue();
-    // Look back: if tokens end with number, that's y
-    var y;
-    if(S.tokens.length && typeof S.tokens[S.tokens.length-1]==="number"){ y=S.tokens.pop(); if(S.tokens.length&&typeof S.tokens[S.tokens.length-1]==="string")S.tokens.pop(); }
-    else y=x, x=x; // fallback
-    show(Math.pow(y,1/x));
-  };
-
   // ============================================================
   //  BUILD KEYPAD
   // ============================================================
   // [mainLabel, code, class, secondaryLabel]
   // Physical TI BA II Plus (Professional) layout — matches the hardware key order.
   var ROWS=[
-    [["CPT","CPT","small","QUIT"],["ENTER","ENTER","small","SET"],["↑","UP","","DEL"],["↓","DN","","INS"],["≡","MENU","",""]],
+    [["CPT","CPT","small","QUIT"],["ENTER","ENTER","small","SET"],["↑","UP","","DEL"],["↓","DN","","INS"],["ON|OFF","OFF","small",""]],
     [["2ND","2ND","second",""],["CF","CF","",""],["NPV","NPV","",""],["IRR","IRR","",""],["→","RIGHT","",""]],
     [["N","N","lite","xP/Y"],["I/Y","IY","lite","P/Y"],["PV","PV","lite","AMORT"],["PMT","PMT","lite","BGN"],["FV","FV","lite","CLR TVM"]],
     [["%","%","","K"],["√x","sqrt","",""],["x²","x2","",""],["1/x","inv","",""],["÷","/","","RAND"]],
@@ -921,7 +963,8 @@
     var m={".":".","+":"+","-":"-","*":"*","/":"/","(":"OPEN",")":"CLOSE","^":"yx","%":"%"};
     if(e.key==="Enter"||e.key==="="){ handle("="); e.preventDefault(); return; }
     if(e.key in m){ handle(m[e.key]); e.preventDefault(); return; }
-    if(e.key==="Backspace"){ handle("CE"); e.preventDefault(); }
+    if(e.key==="Backspace"){ handle("RIGHT"); e.preventDefault(); }
+    if(e.key==="Delete"||e.key==="Escape"){ handle("CE"); e.preventDefault(); }
     if(e.key==="ArrowUp"){ handle("UP"); e.preventDefault(); }
     if(e.key==="ArrowDown"){ handle("DN"); e.preventDefault(); }
   });
