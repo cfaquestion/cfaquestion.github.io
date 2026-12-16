@@ -394,6 +394,10 @@ html[data-theme] .cell.answered, html[data-theme][data-theme="light"] .cell.answ
 html[data-theme] .cell.correct, html[data-theme][data-theme="light"] .cell.correct{background:var(--okbg); border-color:var(--ok); color:var(--ok)}
 html[data-theme] .cell.wrong, html[data-theme][data-theme="light"] .cell.wrong{background:var(--badbg); border-color:var(--bad); color:var(--bad)}
 html[data-theme] .cell.pinned::after{content:""; top:3px; right:3px; width:6px; height:6px; border-radius:50%; background:var(--pin); font-size:0}
+/* saved (pinned) questions: whole cell yellow in the question navigator; after grading keep the right/wrong colour and add a yellow ring */
+html[data-theme] #navGrid .cell.pinned:not(.correct):not(.wrong){background:#f5c518; border-color:#c99700; color:#2a2200}
+html[data-theme] #navGrid .cell.pinned.correct, html[data-theme] #navGrid .cell.pinned.wrong{box-shadow:0 0 0 2px #f5c518}
+html[data-theme] #navGrid .cell.pinned::after{background:#2a2200}
 html[data-theme] body #navGrid .cell.noted::before{content:""; top:3px; left:3px; width:6px; height:6px; border-radius:1px; background:var(--accent); font-size:0}
 
 /* overlays */
