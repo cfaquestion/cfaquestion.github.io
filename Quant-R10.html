@@ -1073,7 +1073,7 @@ render();
   #baiiOverlay.show{display:block}
   @media(max-width:600px){#baiiFab span{display:none}#baiiFab{padding:12px;bottom:74px}}
 </style>
-<button id="baiiFab" type="button" onclick="baiiOpen()" title="Máy tính BA II Plus &amp; bảng tra critical value"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="16" y1="15" x2="16" y2="19"/><line x1="8" y1="19" x2="12" y2="19"/></svg><span>Máy tính · Bảng tra</span></button>
+<button id="baiiFab" type="button" onclick="baiiOpen()" title="Máy tính BA II Plus (Ctrl/⌘+E) &amp; bảng tra critical value (Ctrl/⌘+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="16" y1="15" x2="16" y2="19"/><line x1="8" y1="19" x2="12" y2="19"/></svg><span>Máy tính · Bảng tra</span></button>
 <div id="baiiOverlay" onclick="baiiClose()"></div>
 <div id="baiiPanel" aria-hidden="true">
   <div class="bp-head" id="baiiHead"><span class="bp-grip" aria-hidden="true">⠿</span><b>Máy tính &amp; bảng tra</b><a class="bp-open" href="baii-plus.html" target="_blank" rel="noopener">Mở trang ↗</a><button type="button" class="bp-x" onclick="baiiClose()" title="Đóng (Esc)">✕</button></div>
@@ -1083,15 +1083,33 @@ render();
 (function(){
   var loaded=false;
   function P(){return document.getElementById("baiiPanel");}
-  window.baiiOpen=function(){
+  // tab: "calc" | "bang" | undefined (keep current tab)
+  window.baiiOpen=function(tab){
     var fr=document.getElementById("baiiFrame");
-    if(!loaded){ fr.src="baii-plus.html"; loaded=true; }
+    if(!loaded){ fr.src="baii-plus.html"+(tab==="bang"?"#bang":""); loaded=true; }
+    else if(tab){ try{ fr.contentWindow.__cvShow(tab==="bang"); }catch(_){} }
     P().classList.add("open"); document.getElementById("baiiOverlay").classList.add("show"); P().setAttribute("aria-hidden","false");
   };
   window.baiiClose=function(){
     P().classList.remove("open"); document.getElementById("baiiOverlay").classList.remove("show"); P().setAttribute("aria-hidden","true");
   };
   document.addEventListener("keydown",function(e){ if(e.key==="Escape" && P() && P().classList.contains("open")) window.baiiClose(); });
+  // shortcuts: Ctrl/⌘+K = critical-value table, Ctrl/⌘+E = BA II Plus (press again to close)
+  window.baiiToggle=function(tab){
+    var fr=document.getElementById("baiiFrame"), open=P().classList.contains("open"), cur=null;
+    try{ cur=fr.contentWindow.__cvActive?"bang":"calc"; }catch(_){}
+    if(open && loaded && cur===tab){ window.baiiClose(); return; }
+    var fresh=!loaded;
+    window.baiiOpen(tab);
+    function foc(){ try{ fr.focus(); fr.contentWindow.focus(); }catch(_){} }
+    if(fresh) fr.addEventListener("load",foc,{once:true}); else setTimeout(foc,30);
+  };
+  document.addEventListener("keydown",function(e){
+    if(!(e.ctrlKey||e.metaKey) || e.altKey || e.shiftKey) return;
+    var k=(e.key||"").toLowerCase();
+    if(k==="k"||e.code==="KeyK"){ e.preventDefault(); window.baiiToggle("bang"); }
+    else if(k==="e"||e.code==="KeyE"){ e.preventDefault(); window.baiiToggle("calc"); }
+  });
   // ---- drag the window by its header ----
   var head=document.getElementById("baiiHead"), panel=P();
   var drag=false,sx=0,sy=0,ox=0,oy=0;
