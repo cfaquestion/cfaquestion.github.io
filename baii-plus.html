@@ -139,7 +139,7 @@
   </div>
   <div class="baii-pad" id="pad"></div>
   <div class="baii-hint">
-    <b>CPT</b>+phím = giải · <b>RCL</b>+N/I/Y/PV/PMT/FV = xem giá trị · <b>2ND</b>+phím vàng mở worksheet · <b>↑↓</b> cuộn biến · <b>ENTER</b> lưu · <b>SET</b>(2ND ENTER) đổi tùy chọn · <b>→</b> xóa 1 số · <b>FORMAT</b>(2ND .) chọn số lẻ
+    <b>CPT</b>+phím = giải · <b>RCL</b>+N/I/Y/PV/PMT/FV = xem giá trị · <b>2ND</b>+phím vàng mở worksheet · <b>↑↓</b> cuộn biến · <b>ENTER</b> lưu · <b>SET</b>(2ND ENTER) đổi tùy chọn · <b>→</b> xóa 1 số · <b>FORMAT</b>(2ND .) chọn số lẻ · <b>Ctrl/⌘+K</b> bảng tra · <b>Ctrl/⌘+E</b> máy tính
   </div>
 </div>
 
@@ -1175,6 +1175,15 @@
   update();
   if(location.hash==="#bang") showTab(true);
   window.__cv={inv:inv,sf:sf,crit:crit};
+  window.__cvShow=showTab;
+  document.addEventListener("keydown",function(e){
+    if(!(e.ctrlKey||e.metaKey) || e.altKey || e.shiftKey) return;
+    var k=(e.key||"").toLowerCase(), tab=(k==="k"||e.code==="KeyK")?"bang":(k==="e"||e.code==="KeyE")?"calc":null;
+    if(!tab) return;
+    e.preventDefault(); e.stopPropagation();
+    var inPanel=false; try{ inPanel = window.parent!==window && typeof window.parent.baiiToggle==="function"; }catch(_){}
+    if(inPanel) window.parent.baiiToggle(tab); else showTab(tab==="bang");
+  },true);
 })();
 </script>
 </body>
