@@ -109,6 +109,7 @@
   <div class="cv-seg" id="cvTail">
     <button type="button" data-t="two" class="on">Hai phía</button><button type="button" data-t="right">Phía phải</button><button type="button" data-t="left">Phía trái</button>
   </div>
+  <div class="cv-cap" id="cvTailHint" style="margin:-3px 2px 9px"></div>
   <div class="cv-out"><div class="cv-lbl" id="cvLbl">CRITICAL VALUE</div><div class="cv-val" id="cvVal">–</div><div class="cv-note" id="cvNote"></div></div>
   <div class="cv-cap" id="cvCap"></div>
   <table class="cv-tbl" id="cvTbl"></table>
@@ -1105,12 +1106,18 @@
     var c=crit(d,alpha,st.tail,a,b), sym=(d==="z"||d==="t");
     var txt, note;
     if(st.tail==="two"){
+      if(d==="F"){ txt=f4(c.hi); note="Đặt phương sai LỚN hơn ở tử số → bác bỏ H₀ nếu F > "+f4(c.hi)+" (tra ở α/2 = "+(alpha/2)+")"; }
+      else {
       txt = sym ? "± "+f4(c.hi) : f4(c.lo)+"  |  "+f4(c.hi);
       note = sym ? "Bác bỏ H₀ nếu |thống kê| > "+f4(c.hi)+" (α/2 = "+(alpha/2)+" mỗi phía)"
-                 : "Bác bỏ H₀ nếu thống kê < "+f4(c.lo)+" hoặc > "+f4(c.hi);
+                 : "Bác bỏ H₀ nếu thống kê < "+f4(c.lo)+" hoặc > "+f4(c.hi)+" (α/2 mỗi phía)";
+      }
     } else if(st.tail==="right"){ txt=f4(c.hi); note="Bác bỏ H₀ nếu thống kê > "+f4(c.hi); }
     else { txt=f4(c.lo); note="Bác bỏ H₀ nếu thống kê < "+f4(c.lo); }
-    $("cvLbl").textContent="CRITICAL VALUE · "+distName(d,a,b);
+    $("cvLbl").textContent="CRITICAL VALUE · "+distName(d,a,b)+" · "+(st.tail==="two"?"hai đuôi":st.tail==="right"?"một đuôi phải":"một đuôi trái");
+    $("cvTailHint").textContent = d==="chi" ? "χ² thường là 1 đuôi phải (kiểm định độc lập, H₁: σ² > σ₀²). Chỉ chọn Hai phía khi H₁: σ² ≠ σ₀²."
+      : d==="F" ? "F thường là 1 đuôi phải. Kiểm định σ₁² ≠ σ₂² (Hai phía): để phương sai lớn hơn ở tử số và so với giá trị phải ở α/2."
+      : "z, t: Hai phía khi H₁ có dấu ≠; một phía khi H₁ có dấu > hoặc <.";
     $("cvVal").textContent=txt; $("cvNote").textContent=note;
     table(d,a,b,alpha);
     pval(d,a,b);
@@ -1153,6 +1160,11 @@
   function seg(id,attr,key){ Array.prototype.forEach.call($(id).children,function(bt){ bt.onclick=function(){
     Array.prototype.forEach.call($(id).children,function(x){x.classList.remove("on");}); bt.classList.add("on"); st[key]=bt.dataset[attr]; update(); }; }); }
   seg("cvDist","d","d"); seg("cvTail","t","tail");
+  // switching distribution resets the tail to its usual CFA default: z/t two-tailed, χ²/F right-tailed
+  Array.prototype.forEach.call($("cvDist").children,function(bt){ var base=bt.onclick; bt.onclick=function(){
+    var tail=(bt.dataset.d==="chi"||bt.dataset.d==="F")?"right":"two"; st.tail=tail;
+    Array.prototype.forEach.call($("cvTail").children,function(x){ x.classList.toggle("on",x.dataset.t===tail); });
+    base(); }; });
   ["cvDf1","cvDf2","cvA","cvStat"].forEach(function(id){ $(id).addEventListener("input",update); });
 
   // tabs
