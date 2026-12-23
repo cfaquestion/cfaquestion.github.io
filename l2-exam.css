@@ -19,7 +19,7 @@ html[data-theme] .l2-case .vig{margin:0; background:var(--panel); border-radius:
 html[data-theme] .l2-case .vig-body{font-size:15.5px; line-height:1.7; overscroll-behavior:auto; padding:16px 20px}
 html[data-theme] .l2-solo{max-width:880px; margin:0 auto}
 
-@media (min-width:1000px){
+@media (min-width:540px){
   html[data-theme] .l2-case{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start}
   html[data-theme] .l2-vig{position:sticky; top:calc(var(--l2-hh) + 14px)}
   /* câu cuối đủ cao để khi làm câu đó vignette vẫn đứng yên, không bị case sau đẩy lên */
@@ -28,7 +28,7 @@ html[data-theme] .l2-solo{max-width:880px; margin:0 auto}
   html[data-theme] .l2-case .vig>summary::before{content:none}
   html[data-theme] .l2-case .vig-body{max-height:calc(100vh - var(--l2-hh) - 78px)}
 }
-@media (max-width:999px){
+@media (max-width:539px){
   html[data-theme] .l2-vig{position:sticky; top:var(--l2-hh); z-index:20; margin:0 0 14px}
   html[data-theme] .l2-case .vig{box-shadow:var(--shadow-lift)}
   html[data-theme] .l2-case .vig-body{max-height:38vh; padding:12px 14px; font-size:15px}
@@ -85,3 +85,15 @@ html[data-theme] .l2-case .vig>summary .vig-hint{display:none}
 }
 /* ngăn "Danh sách câu" khi đóng không đổ bóng lên cột câu hỏi */
 html[data-theme] body.l2x #navPanel:not(.open){box-shadow:none}
+/* cửa sổ vừa (khung xem cạnh khung chat, máy tính bảng): vẫn chia hai cột nhưng gọn hơn */
+@media (min-width:540px) and (max-width:999px){
+  html[data-theme] body.l2x.l2x-split main#quiz{padding-left:10px; padding-right:10px; padding-top:14px}
+  html[data-theme] .l2-case{gap:10px}
+  html[data-theme] .l2-case .vig-body{padding:12px 14px; font-size:14px; line-height:1.6}
+  html[data-theme] .l2-case .card{padding:14px}
+  html[data-theme] .l2-case .stem{font-size:14.5px}
+  html[data-theme] .l2-case .qtext{font-size:14.5px; line-height:1.6}
+  html[data-theme] .l2-case .opt{font-size:14px; padding:9px 11px}
+  html[data-theme] .l2-case .l2-note-btn span{display:none}
+  html[data-theme] .l2-case .exh{min-width:0}
+}

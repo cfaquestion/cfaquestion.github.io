@@ -6,7 +6,7 @@
   if(typeof render!=="function" || !document.getElementById("quiz")) return;
   var quiz = document.getElementById("quiz");
   var slug = PROG_KEY.replace(/^cfa:prog:/,"");
-  var wide = window.matchMedia("(min-width:1000px)");
+  var wide = window.matchMedia("(min-width:540px)");
   document.body.classList.add("l2x");
 
   /* ---------- chiều cao thanh trên cùng (vignette dính ngay dưới nó) ---------- */
