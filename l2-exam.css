@@ -102,3 +102,15 @@ html[data-theme] .exh thead tr:first-child th{border-top:0}
 html[data-theme] .exh tr.sep td{border-top:1px solid var(--line2)}
 html[data-theme] .exh .txt td{vertical-align:top}
 html[data-theme] .exh sub, html[data-theme] .exh sup{line-height:0; font-size:.75em}
+/* ảnh có cả chữ, danh sách và nhiều bảng (Kaplan, AnalystPrep) */
+html[data-theme] .exh th.sp, html[data-theme] .exh td.sp{text-align:center}
+html[data-theme] .exh th.sp{padding-bottom:3px}
+html[data-theme] .exh thead tr:not(:last-child) th{border-bottom:0}
+html[data-theme] .exh-grp{margin:0 0 14px}
+html[data-theme] .exh-grp > :last-child{margin-bottom:0}
+html[data-theme] .exh-grp ul, html[data-theme] .exh-grp ol{margin:0 0 10px; padding-left:22px}
+html[data-theme] .exh-grp li{margin:0 0 4px}
+html[data-theme] .exh-grp sub, html[data-theme] .exh-grp sup{line-height:0; font-size:.75em}
+html[data-theme] .exh-grp .eq{padding-left:22px}
+html[data-theme] .exh-grp > .exh-src{padding:0; border:0}
+html[data-theme] .exh-src a{color:inherit; padding:0 3px}
