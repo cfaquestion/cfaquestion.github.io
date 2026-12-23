@@ -97,3 +97,8 @@ html[data-theme] body.l2x #navPanel:not(.open){box-shadow:none}
   html[data-theme] .l2-case .l2-note-btn span{display:none}
   html[data-theme] .l2-case .exh{min-width:0}
 }
+html[data-theme] .exh tr.hd th{font-weight:600; border-top:1px solid var(--line2); border-bottom:1px solid var(--line2)}
+html[data-theme] .exh thead tr:first-child th{border-top:0}
+html[data-theme] .exh tr.sep td{border-top:1px solid var(--line2)}
+html[data-theme] .exh .txt td{vertical-align:top}
+html[data-theme] .exh sub, html[data-theme] .exh sup{line-height:0; font-size:.75em}
