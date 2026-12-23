@@ -1,0 +1,87 @@
+/* =====================================================================
+   Bố cục kiểu phòng thi cho Level II (đi kèm l2-exam.js)
+   - Màn hình rộng: vignette đứng yên bên trái, câu hỏi cuộn bên phải.
+   - Màn hình hẹp: vignette ghim phía trên, câu hỏi ở dưới.
+   - Ghi chú thu thành một nút trên đầu mỗi câu.
+   - Bôi đậm (highlight) đoạn chữ trong vignette và câu hỏi.
+   Nạp sau theme.css nên giữ tiền tố html[data-theme].
+   ===================================================================== */
+html[data-theme]{--l2-hh:72px; scroll-padding-top:calc(var(--l2-hh) + 14px)}
+html[data-theme="light"]{--hl:#ffe27a}
+html[data-theme="dark"]{--hl:#6b5714}
+
+html[data-theme] body.l2x main#quiz{max-width:920px}
+html[data-theme] body.l2x.l2x-split main#quiz{max-width:1600px; padding-left:20px; padding-right:20px}
+
+/* ---------- một case = vignette + các câu của nó ---------- */
+html[data-theme] .l2-case{margin:0 0 30px}
+html[data-theme] .l2-case .vig{margin:0; background:var(--panel); border-radius:var(--radius); box-shadow:var(--shadow)}
+html[data-theme] .l2-case .vig-body{font-size:15.5px; line-height:1.7; overscroll-behavior:auto; padding:16px 20px}
+html[data-theme] .l2-solo{max-width:880px; margin:0 auto}
+
+@media (min-width:1000px){
+  html[data-theme] .l2-case{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start}
+  html[data-theme] .l2-vig{position:sticky; top:calc(var(--l2-hh) + 14px)}
+  /* câu cuối đủ cao để khi làm câu đó vignette vẫn đứng yên, không bị case sau đẩy lên */
+  html[data-theme] .l2-qs > :last-child{min-height:calc(100vh - var(--l2-hh) - 28px)}
+  html[data-theme] .l2-case .vig>summary{cursor:default}
+  html[data-theme] .l2-case .vig>summary::before{content:none}
+  html[data-theme] .l2-case .vig-body{max-height:calc(100vh - var(--l2-hh) - 78px)}
+}
+@media (max-width:999px){
+  html[data-theme] .l2-vig{position:sticky; top:var(--l2-hh); z-index:20; margin:0 0 14px}
+  html[data-theme] .l2-case .vig{box-shadow:var(--shadow-lift)}
+  html[data-theme] .l2-case .vig-body{max-height:38vh; padding:12px 14px; font-size:15px}
+}
+
+/* ---------- ghi chú thu nhỏ ---------- */
+html[data-theme] body.l2x .qrow{display:block; margin:0 0 16px}
+html[data-theme] body.l2x .qrow > .card{margin:0}
+html[data-theme] body.l2x .qnote{display:none; width:auto; margin-top:8px}
+html[data-theme] body.l2x .qrow.note-open .qnote{display:flex}
+html[data-theme] .l2-note-btn{display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding:5px 10px;
+  background:transparent; border:1px solid var(--line); border-radius:7px; color:var(--muted); font-size:12.5px; font-weight:600; line-height:1.3}
+html[data-theme] .l2-note-btn svg{width:14px; height:14px; flex:none}
+html[data-theme] .l2-note-btn:hover{border-color:var(--line2); color:var(--txt)}
+html[data-theme] .l2-note-btn.has{color:var(--pin); background:var(--pinbg); border-color:transparent}
+html[data-theme] .l2-note-btn[aria-expanded="true"]{border-color:var(--accent); color:var(--accent)}
+html[data-theme] .l2-note-btn ~ .pin{margin-left:0}
+
+/* ---------- bảng Exhibit dạng chữ ---------- */
+html[data-theme] .exh{margin:14px 0 18px; border:1px solid var(--line); border-radius:8px; overflow:hidden; width:fit-content; max-width:100%; min-width:min(100%,340px)}
+html[data-theme] .exh figcaption{padding:9px 14px; font-weight:600; font-size:14px; line-height:1.45; background:var(--accent-soft); border-bottom:1px solid var(--line)}
+html[data-theme] .exh .exh-scroll{overflow-x:auto}
+html[data-theme] .exh table{border-collapse:collapse; width:100%; font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums}
+html[data-theme] .exh th, html[data-theme] .exh td{padding:5px 14px; text-align:left; vertical-align:bottom; border:0}
+html[data-theme] .exh tr:first-child > *{padding-top:9px}
+html[data-theme] .exh tr:last-child > *{padding-bottom:9px}
+html[data-theme] .exh thead th{font-weight:600; border-bottom:1px solid var(--line2); background:none}
+html[data-theme] .exh .n{text-align:right}
+html[data-theme] .exh td.n{white-space:nowrap}
+html[data-theme] .exh .in{padding-left:32px}
+html[data-theme] .exh .grp{font-weight:600}
+html[data-theme] .exh .wide th, html[data-theme] .exh .wide td{padding-left:6px; padding-right:6px; font-size:12.5px}
+html[data-theme] .exh-foot{padding:8px 14px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted)}
+html[data-theme] .exh-src{display:block; padding:6px 14px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); user-select:none; -webkit-user-select:none}
+
+/* ---------- bôi đậm ---------- */
+html[data-theme] mark.hl{background:var(--hl); color:inherit; border-radius:2px; padding:1px 0; cursor:pointer;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone}
+html[data-theme] #hlPop{position:absolute; z-index:60; display:none; gap:4px; padding:4px; background:var(--panel);
+  border:1px solid var(--line2); border-radius:9px; box-shadow:var(--shadow-lift)}
+html[data-theme] #hlPop.show{display:flex}
+html[data-theme] #hlPop button{display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border:0; border-radius:6px;
+  background:transparent; color:var(--txt); font-size:13px; font-weight:600}
+html[data-theme] #hlPop button:hover{background:var(--panel2)}
+html[data-theme] #hlPop button[hidden]{display:none}
+html[data-theme] #hlPop .sw{width:14px; height:14px; border-radius:3px; background:var(--hl); border:1px solid var(--line2)}
+html[data-theme] .hl-clear{margin-left:auto; flex:none; white-space:nowrap; padding:3px 9px; font-size:12px; font-weight:600; color:var(--muted);
+  background:transparent; border:1px solid var(--line); border-radius:6px}
+html[data-theme] .hl-clear[hidden]{display:none}
+html[data-theme] .l2-case .vig>summary .vig-hint{display:none}
+
+@media (max-width:520px){
+  html[data-theme] .l2-note-btn span{display:none}
+}
+/* ngăn "Danh sách câu" khi đóng không đổ bóng lên cột câu hỏi */
+html[data-theme] body.l2x #navPanel:not(.open){box-shadow:none}
